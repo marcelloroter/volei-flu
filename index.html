@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf9,#141113);--card:light-dark(#ffffff,#1c181a);--ink:light-dark(#2a1f23,#f1ecee);--mute:light-dark(#857a7e,#a59a9e);--line:light-dark(#ece6e7,#2e282b);--gr:light-dark(#7a1631,#d0607e);--grs:light-dark(#f7edf0,#2a1b21);--vd:light-dark(#0e6b47,#58c095);--vds:light-dark(#eaf4ef,#16271f)}
+:root{color-scheme:light dark;--bg:light-dark(#f8f9f8,#111413);--card:light-dark(#ffffff,#1c181a);--ink:light-dark(#1f2522,#eef1ef);--mute:light-dark(#737c78,#9ca6a1);--line:light-dark(#e3e7e5,#2a302d);--gr:light-dark(#7a1631,#b84a63);--grs:light-dark(#f1eeec,#24201f);--vd:light-dark(#0e6b47,#58c095);--vds:light-dark(#eaf4ef,#16271f)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:100px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -84,9 +84,20 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 .rows .sub:first-child{border-top:0}.sub.off{background:transparent;color:var(--mute)}
 .sub .num{font-size:16px}.row.off .tot{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
 /* login */
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-#login .dlg{text-align:left}
-#login p{color:var(--mute);font-size:14px;margin:0 0 14px}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#7a1631 0%,#5a1024 46%,#0e6b47 54%,#0a5236 100%)}
+#login .dlg{text-align:left;border-top:0;padding:0;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);background:#fff;color:#1f2522}
+#login .lg-top{display:flex;height:8px}#login .lg-top i{flex:1}
+#login .lg-corpo{padding:26px 26px 22px}
+#login h3{color:#7a1631;font-size:22px;margin:0 0 4px}
+#login .lg-sub{color:#0e6b47;font-weight:600;font-size:13.5px;margin:0 0 16px}
+#login p{color:#5f6864;font-size:14px;margin:0 0 14px}
+#login input{background:#fff;color:#1f2522;border-color:#d5dbd8}
+#login input:focus{outline:2px solid #0e6b47;outline-offset:1px;border-color:#0e6b47}
+#login .btn.pri{background:#7a1631;border-color:#7a1631;width:100%;font-size:15.5px}
+#login .btn.pri:hover{background:#5a1024}
+.lg-senha{position:relative}.lg-senha input{padding-right:44px!important;width:100%}
+.lg-olho{position:absolute;right:4px;bottom:4px;width:36px;height:36px;border:0;background:none;color:#5f6864;display:grid;place-items:center;cursor:pointer;border-radius:8px}
+.lg-olho:hover{color:#0e6b47}.lg-olho:focus-visible{outline:2px solid #0e6b47}
 #app{display:none}
 @media(max-width:720px){
  .row{grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"c n t" "c m a";row-gap:2px}
@@ -101,13 +112,17 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 
 <section id="login">
   <form class="dlg" id="fLogin">
+    <div class="lg-top" aria-hidden="true"><i style="background:#7a1631"></i><i style="background:#fff"></i><i style="background:#0e6b47"></i></div>
+    <div class="lg-corpo">
     <h3>Custos Vôlei Flu 27/28</h3>
+    <div class="lg-sub">Vôlei Feminino Fluminense</div>
     <p id="lgTxt">Entre com seu e-mail e senha.</p>
     <div class="f">
       <label class="full">E-mail<input id="lgMail" type="email" required placeholder="seu@email.com" autocomplete="email"></label>
-      <label class="full">Senha<input id="lgPass" type="password" required autocomplete="current-password"></label>
+      <label class="full">Senha<span class="lg-senha"><input id="lgPass" type="password" required autocomplete="current-password"><button type="button" class="lg-olho" id="lgOlho" aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
     </div>
     <div class="ft"><button class="btn pri" type="submit" id="lgBtn">Entrar</button></div>
+    </div>
   </form>
 </section>
 
@@ -172,7 +187,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_V3NE8TPRUKUwrlD-OMvGvg_1jedufrf";
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const MACROS=[["Materiais de treino","#7a1631"],["Materiais de jogo","#a3354f"],["Materiais de pré-jogo","#cf7f93"],["Pré-temporada","#b9a2a8"],["Custo de produção de jogos","#0e6b47"],["Custo de viagens","#3f9670"],["Salários elenco","#4d1020"],["Salários CT","#8cc4a8"],["Equipamentos área médica","#5d6b66"],["Equipamentos de fisioterapia","#2f8f8a"],["Equipamentos preparação física","#a8b5b0"],["Assinaturas de apps","#6b4a8a"]];
+const MACROS=[["Materiais de treino","#7a1631"],["Materiais de jogo","#94283f"],["Materiais de pré-jogo","#5a1024"],["Pré-temporada","#8a7f7a"],["Custo de produção de jogos","#0e6b47"],["Custo de viagens","#3f9670"],["Salários elenco","#4d1020"],["Salários CT","#8cc4a8"],["Equipamentos área médica","#5d6b66"],["Equipamentos de fisioterapia","#2f8f8a"],["Equipamentos preparação física","#a8b5b0"],["Assinaturas de apps","#6b4a8a"]];
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const parse=s=>{s=String(s??"").trim().replace(/[R$\s]/g,"");if(!s)return null;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");const n=Number(s);return isFinite(n)?n:null};
@@ -297,6 +312,7 @@ async function entrar(session){
   if(!canal)canal=sb.channel("mudancas").on("postgres_changes",{event:"*",schema:"public",table:"itens"},agenda).on("postgres_changes",{event:"*",schema:"public",table:"config"},agenda).subscribe();
 }
 $("sair").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("lgOlho").addEventListener("click",()=>{const i=$("lgPass"),b=$("lgOlho");const ver=i.type==="password";i.type=ver?"text":"password";b.setAttribute("aria-label",ver?"Ocultar senha":"Mostrar senha");b.title=b.getAttribute("aria-label");b.style.color=ver?"#0e6b47":"";i.focus();});
 $("fLogin").addEventListener("submit",async e=>{e.preventDefault();$("lgBtn").disabled=true;
   const {data,error}=await sb.auth.signInWithPassword({email:$("lgMail").value.trim(),password:$("lgPass").value});
   $("lgBtn").disabled=false;
