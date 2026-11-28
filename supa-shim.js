@@ -133,7 +133,13 @@
       if (s && recuperando) await telaNovaSenha();
       if (!s) s = await telaLogin();
       titulo("Carregando…"); $("portaoMsg").textContent = "Preparando o painel."; $("portaoAcao").replaceChildren();
-      const { data: pf } = await sb.from("perfis").select("papel,nome").eq("id", s.user.id).maybeSingle();
+      const { data: pf, error: erroPerfil } = await sb.from("perfis").select("papel,nome").eq("id", s.user.id).maybeSingle();
+      if (erroPerfil) {
+        titulo("Não foi possível abrir o seu perfil");
+        $("portaoMsg").textContent = "O banco de dados respondeu: " + erroPerfil.message + ". Mande esta mensagem para quem cuida do sistema.";
+        $("portaoAcao").replaceChildren(mk("button", { type: "button", class: "lg-btn", text: "Tentar de novo", onclick: () => location.reload() }), mk("button", { type: "button", class: "lg-link", text: "Sair desta conta", onclick: () => window.supaSair() }));
+        await new Promise(() => {});
+      }
       meuPerfil = pf || null;
       if (!pf || pf.papel === "pendente") {
         titulo("Aguardando liberação");
