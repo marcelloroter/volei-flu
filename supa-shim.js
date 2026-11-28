@@ -42,51 +42,67 @@
   let recuperando = /type=recovery/.test(location.hash);
   sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") recuperando = true; });
 
+  const titulo = t => { const h = $("lgTitulo"); if (h) h.textContent = t; };
+  const OLHO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const OLHO_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a10.6 10.6 0 0 0 5.4-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  function campo(id, rotulo, tipo, auto, comOlho) {
+    const inp = mk("input", { type: tipo, id, class: "lg-in", autocomplete: auto, placeholder: " ", required: "" });
+    const filhos = [inp, mk("label", { for: id, text: rotulo })];
+    if (comOlho) {
+      const olho = mk("button", { type: "button", class: "lg-olho", "aria-label": "Mostrar senha" });
+      olho.innerHTML = OLHO;
+      olho.onclick = () => { const v = inp.type === "password"; inp.type = v ? "text" : "password"; olho.innerHTML = v ? OLHO_X : OLHO; olho.setAttribute("aria-label", v ? "Ocultar senha" : "Mostrar senha"); inp.focus(); };
+      filhos.push(olho);
+    }
+    return { el: mk("div", { class: "lg-f" + (comOlho ? " com-olho" : "") }, filhos), inp };
+  }
   function telaLogin() {
     return new Promise(resolve => {
       const msg = $("portaoMsg"), acao = $("portaoAcao");
       let modo = "entrar";
       const desenha = aviso => {
         acao.replaceChildren();
-        const email = mk("input", { type: "email", id: "lgEmail", autocomplete: "email", placeholder: "seu@email.com", style: estiloCampo });
-        const senha = mk("input", { type: "password", id: "lgSenha", autocomplete: modo === "criar" ? "new-password" : "current-password", placeholder: "Senha", style: estiloCampo });
-        const nome = mk("input", { type: "text", id: "lgNome", autocomplete: "name", placeholder: "Seu nome completo", style: estiloCampo });
-        const status = mk("p", { class: "ajuda", role: "status", text: aviso || "" });
-        const campos = [];
-        if (modo === "criar") campos.push(mk("div", { class: "campo" }, [mk("label", { for: "lgNome", text: "Nome" }), nome]));
-        campos.push(mk("div", { class: "campo", style: "margin-top:8px" }, [mk("label", { for: "lgEmail", text: "E-mail" }), email]));
+        const nome = campo("lgNome", "Nome completo", "text", "name");
+        const email = campo("lgEmail", "E-mail", "email", "email");
+        const senha = campo("lgSenha", modo === "criar" ? "Crie uma senha" : "Senha", "password", modo === "criar" ? "new-password" : "current-password", true);
+        const status = mk("p", { class: "lg-st", role: "status", text: aviso || "" });
+        if (aviso) status.classList.add("ok");
+        const partes = [];
         if (modo !== "esqueci") {
-          senha.style.paddingRight = "64px";
-          const olho = mk("button", { type: "button", "aria-label": "Mostrar senha", style: "position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--vd,#0e6b47);font-weight:600;cursor:pointer;padding:6px 8px", text: "Ver", onclick: () => { const v = senha.type === "password"; senha.type = v ? "text" : "password"; olho.textContent = v ? "Ocultar" : "Ver"; olho.setAttribute("aria-label", v ? "Ocultar senha" : "Mostrar senha"); } });
-          campos.push(mk("div", { class: "campo", style: "margin-top:8px" }, [mk("label", { for: "lgSenha", text: "Senha" }), mk("div", { style: "position:relative" }, [senha, olho])]));
+          const aba = (t, m) => mk("button", { type: "button", role: "tab", class: "lg-tab" + (modo === m ? " on" : ""), "aria-selected": String(modo === m), text: t, onclick: () => { if (modo !== m) { modo = m; desenha(); } } });
+          partes.push(mk("div", { class: "lg-tabs", role: "tablist" }, [aba("Entrar", "entrar"), aba("Criar conta", "criar")]));
         }
-        const rotulo = { entrar: "Entrar", criar: "Criar conta", esqueci: "Enviar link para nova senha" }[modo];
-        const btn = mk("button", { type: "submit", class: "btn primary", style: "margin-top:12px;width:100%", text: rotulo });
-        const form = mk("form", { onsubmit: async e => {
-          e.preventDefault(); btn.disabled = true; status.textContent = "Aguarde…";
+        if (modo === "criar") partes.push(nome.el);
+        partes.push(email.el);
+        if (modo !== "esqueci") partes.push(senha.el);
+        if (modo === "entrar") partes.push(mk("div", { class: "lg-linha" }, [mk("button", { type: "button", class: "lg-link", text: "Esqueci a senha", onclick: () => { modo = "esqueci"; desenha(); } })]));
+        const rotulo = { entrar: "Entrar", criar: "Criar minha conta", esqueci: "Enviar link" }[modo];
+        const btn = mk("button", { type: "submit", class: "lg-btn" }, [mk("span", { text: rotulo }), mk("span", { class: "lg-seta", "aria-hidden": "true", text: "→" })]);
+        partes.push(btn, status);
+        if (modo === "esqueci") partes.push(mk("div", { class: "lg-linha centro" }, [mk("button", { type: "button", class: "lg-link", text: "← Voltar para entrar", onclick: () => { modo = "entrar"; desenha(); } })]));
+        const form = mk("form", { class: "lg-form", onsubmit: async e => {
+          e.preventDefault(); btn.disabled = true; status.className = "lg-st"; status.textContent = "Aguarde…";
           try {
             if (modo === "entrar") {
-              const { data, error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
+              const { data, error } = await sb.auth.signInWithPassword({ email: email.inp.value.trim(), password: senha.inp.value });
               if (error) throw error;
               resolve(data.session); return;
             }
             if (modo === "criar") {
-              const { data, error } = await sb.auth.signUp({ email: email.value.trim(), password: senha.value, options: { data: { nome: nome.value.trim() }, emailRedirectTo: location.origin + location.pathname } });
+              const { data, error } = await sb.auth.signUp({ email: email.inp.value.trim(), password: senha.inp.value, options: { data: { nome: nome.inp.value.trim() }, emailRedirectTo: location.origin + location.pathname } });
               if (error) throw error;
               if (data.session) { resolve(data.session); return; }
-              modo = "entrar"; desenha("Conta criada. Abra o e-mail que enviamos, confirme e depois entre aqui."); return;
+              modo = "entrar"; desenha("Conta criada! Abra o e-mail que enviamos, confirme e depois entre aqui."); return;
             }
-            const { error } = await sb.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: location.origin + location.pathname });
+            const { error } = await sb.auth.resetPasswordForEmail(email.inp.value.trim(), { redirectTo: location.origin + location.pathname });
             if (error) throw error;
             modo = "entrar"; desenha("Enviamos um link para o seu e-mail. Abra-o para criar a nova senha.");
-          } catch (err) { status.textContent = traduz(err.message); btn.disabled = false; }
-        } }, [...campos, btn, status]);
-        const link = (t, m) => mk("button", { type: "button", class: "btn ghost", style: "padding:6px 4px", text: t, onclick: () => { modo = m; desenha(); } });
-        const links = mk("div", { style: "display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:4px" },
-          modo === "entrar" ? [link("Criar conta", "criar"), link("Esqueci a senha", "esqueci")] : [link("Já tenho conta: entrar", "entrar")]);
-        acao.append(form, links);
-        msg.textContent = modo === "criar" ? "Crie a sua conta. Depois o administrador libera o seu perfil." : modo === "esqueci" ? "Informe o e-mail da sua conta." : "Entre com o seu e-mail e senha.";
-        (modo === "criar" ? nome : email).focus();
+          } catch (err) { status.className = "lg-st erro"; status.textContent = traduz(err.message); btn.disabled = false; }
+        } }, partes);
+        acao.append(form);
+        titulo({ entrar: "Acesse o painel", criar: "Criar sua conta", esqueci: "Recuperar senha" }[modo]);
+        msg.textContent = modo === "criar" ? "Depois de criar, o administrador libera o seu acesso." : modo === "esqueci" ? "Informe o e-mail da sua conta e enviaremos um link." : "Entre com seu e-mail e senha.";
+        if (window.matchMedia("(min-width: 861px)").matches) (modo === "criar" ? nome.inp : email.inp).focus();
       };
       desenha();
     });
@@ -94,16 +110,17 @@
   function telaNovaSenha() {
     return new Promise(resolve => {
       const acao = $("portaoAcao"); acao.replaceChildren();
-      $("portaoMsg").textContent = "Crie a sua nova senha.";
-      const s = mk("input", { type: "password", id: "nsSenha", autocomplete: "new-password", placeholder: "Nova senha (mínimo 6 caracteres)", style: estiloCampo });
-      const status = mk("p", { class: "ajuda", role: "status" });
-      acao.append(mk("form", { onsubmit: async e => {
+      titulo("Nova senha");
+      $("portaoMsg").textContent = "Crie a sua nova senha (mínimo de 6 caracteres).";
+      const s = campo("nsSenha", "Nova senha", "password", "new-password", true);
+      const status = mk("p", { class: "lg-st erro", role: "status" });
+      acao.append(mk("form", { class: "lg-form", onsubmit: async e => {
         e.preventDefault();
-        const { error } = await sb.auth.updateUser({ password: s.value });
+        const { error } = await sb.auth.updateUser({ password: s.inp.value });
         if (error) { status.textContent = traduz(error.message); return; }
         recuperando = false; history.replaceState(null, "", location.pathname); resolve();
-      } }, [mk("div", { class: "campo" }, [mk("label", { for: "nsSenha", text: "Nova senha" }), s]), mk("button", { type: "submit", class: "btn primary", style: "margin-top:12px;width:100%", text: "Salvar nova senha" }), status]));
-      s.focus();
+      } }, [s.el, mk("button", { type: "submit", class: "lg-btn" }, [mk("span", { text: "Salvar nova senha" }), mk("span", { class: "lg-seta", "aria-hidden": "true", text: "→" })]), status]));
+      s.inp.focus();
     });
   }
   let sessaoP = null, meuPerfil = null;
@@ -115,12 +132,13 @@
       let s = data && data.session;
       if (s && recuperando) await telaNovaSenha();
       if (!s) s = await telaLogin();
-      $("portaoMsg").textContent = "Carregando…"; $("portaoAcao").replaceChildren();
+      titulo("Carregando…"); $("portaoMsg").textContent = "Preparando o painel."; $("portaoAcao").replaceChildren();
       const { data: pf } = await sb.from("perfis").select("papel,nome").eq("id", s.user.id).maybeSingle();
       meuPerfil = pf || null;
       if (!pf || pf.papel === "pendente") {
-        $("portaoMsg").textContent = "Olá" + (pf && pf.nome ? ", " + pf.nome : "") + "! Sua conta foi criada e está aguardando o administrador liberar o acesso. Assim que for liberada, é só recarregar esta página.";
-        $("portaoAcao").replaceChildren(mk("button", { type: "button", class: "btn", text: "Recarregar", onclick: () => location.reload() }), mk("button", { type: "button", class: "btn ghost", text: "Sair", onclick: () => window.supaSair() }));
+        titulo("Aguardando liberação");
+        $("portaoMsg").textContent = "Olá" + (pf && pf.nome ? ", " + pf.nome.split(" ")[0] : "") + "! Sua conta foi criada. Assim que o administrador liberar o seu acesso, é só tocar em Recarregar.";
+        $("portaoAcao").replaceChildren(mk("button", { type: "button", class: "lg-btn", text: "Recarregar", onclick: () => location.reload() }), mk("button", { type: "button", class: "lg-link", text: "Sair desta conta", onclick: () => window.supaSair() }));
         await new Promise(() => {});
       }
       return s;
