@@ -86,6 +86,13 @@ do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
 
+
+-- Libera as tabelas para o app (projetos novos podem vir sem essa liberação)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant select, update on public.perfis to authenticated;
+grant execute on function public.meu_papel(), public.is_admin(), public.pode_ler(), public.pode_escrever() to authenticated;
+
 -- 7. Dados atuais do painel
 insert into public.docs (colecao, id, data) values ('config','geral','{"cenario":"Hebraica"}') on conflict do nothing;
 insert into public.docs (colecao, id, data)
