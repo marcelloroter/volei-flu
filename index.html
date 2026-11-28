@@ -6,7 +6,7 @@
 <title>Custos Vôlei Flu 27/28</title>
 <meta name="theme-color" content="#7a1631">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="escudo.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -94,6 +94,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 .lg-hero>*{position:relative}
 .lg-escudo{width:clamp(96px,11vw,148px);aspect-ratio:1;display:grid;place-items:center;border-radius:30px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);box-shadow:0 24px 50px rgba(20,0,8,.35),inset 0 0 0 1px rgba(255,255,255,.22);margin-bottom:18px}
 .lg-escudo img{max-width:78%;max-height:78%;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3))}
+.lg-escudo:not(.sem){background:none;box-shadow:none;backdrop-filter:none;border-radius:0;width:clamp(110px,12vw,170px)}.lg-escudo:not(.sem) img{max-width:100%;max-height:100%;filter:drop-shadow(0 14px 24px rgba(20,0,8,.45))}
 .lg-escudo .crest{display:none;width:44%;height:54%}.lg-escudo.sem img{display:none}.lg-escudo.sem .crest{display:block}
 .lg-hero h1{margin:0;font:300 clamp(38px,5vw,64px)/1.02 Jost,sans-serif;letter-spacing:-.5px}
 .lg-hero p{margin:0;font-size:clamp(15px,1.4vw,18px);opacity:.88}
@@ -125,6 +126,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 .lg-rodape{display:flex;align-items:center;justify-content:center;gap:6px;margin:22px 0 0;font-size:12.5px;color:var(--mute)}
 #portaoAcao{display:grid;gap:4px}
 @media(max-width:860px){
+ .lg-escudo:not(.sem){width:96px}
  .portao{grid-template-columns:minmax(0,1fr);align-content:start}
  .lg-hero{align-items:center;text-align:center;padding:40px 22px 84px}
  .lg-escudo{width:92px;border-radius:24px;margin-bottom:12px}
@@ -141,6 +143,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 .layout{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100vh - 6px)}
 .sb{position:sticky;top:0;height:100vh;overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:18px 12px 110px}
 .sbh{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.sbesc{width:30px;height:auto;flex:none}
 .sbh b{display:block;font:500 16px/1.2 Jost,sans-serif;color:var(--gr)}.sbh small{font-size:12px;color:var(--mute)}
 .crest{width:30px;height:36px;flex:none;border-radius:4px 4px 15px 15px;background:linear-gradient(90deg,#7a1631 0 33.3%,#fff 33.3% 66.6%,#0e6b47 66.6%);box-shadow:0 0 0 1px var(--line)}
 #nav{display:grid;gap:2px}
@@ -201,7 +204,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 <div class="ribbon" aria-hidden="true"></div>
 <div class="layout">
 <aside class="sb" id="sb" aria-label="Tópicos de custo">
-  <div class="sbh"><span class="crest" aria-hidden="true"></span><div><b>Vôlei Feminino</b><small>Fluminense · 2027/28</small></div></div>
+  <div class="sbh"><img class="sbesc" src="escudo.png" alt="" width="30" height="34" onerror="this.outerHTML='<span class=&quot;crest&quot; aria-hidden=&quot;true&quot;></span>'"><div><b>Vôlei Feminino</b><small>Fluminense · 2027/28</small></div></div>
   <nav id="nav"></nav>
 </aside>
 <div class="scrim" id="scrim"></div>
