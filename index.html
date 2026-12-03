@@ -57,6 +57,19 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .grp h2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 0 8px;font:400 19px/1.25 Jost,sans-serif;color:var(--ink)}
 .grp h2 label{display:flex;gap:10px;align-items:center;cursor:pointer}
 .vsec{margin:8px 0 -2px;font-weight:700;font-size:13px;color:var(--ink2,inherit)}.plano td,.plano th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.plano{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}.plano th{font-size:12px;color:var(--mut,#666);font-weight:600}.vers{font-size:12px;opacity:.7;margin-top:6px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s}
+.pc:hover{border-color:color-mix(in srgb,var(--gr) 35%,var(--line))}.pc.sel{border-color:var(--vd);box-shadow:0 0 0 2px var(--vds)}
+.pc-top{display:flex;gap:12px;align-items:flex-start}.pc-top input{margin-top:4px;width:18px;height:18px;accent-color:var(--vd)}
+.pc-num{flex:none;width:48px;height:48px;border-radius:12px;background:var(--gr);color:#fff;display:grid;place-items:center;font:600 23px/1 Jost,sans-serif}
+.pc-ini{flex:none;width:48px;height:48px;border-radius:50%;background:var(--vds);color:var(--vd);display:grid;place-items:center;font:600 16px/1 Jost,sans-serif}
+.pc-id{flex:1;display:grid;gap:1px}.pc-id b{font:500 17px/1.25 Jost,sans-serif}.pc-id small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.pc-fun{justify-self:start;margin-top:5px;font-size:12px;line-height:1.3;padding:3px 9px;border-radius:999px;background:var(--grs);color:var(--gr)}.ct .pc-fun{background:var(--vds);color:var(--vd)}.pc-fun.vaz{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.pc-dados{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0}.pc-dados div{display:grid}.pc-dados dt{font-size:11.5px;color:var(--mute)}.pc-dados dd{margin:0;font-size:14px}
+.pc-ct{display:grid;gap:1px;font-size:13px}.pc-ct a{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc-ct a:hover{color:var(--gr);text-decoration:underline}
+.pc-val{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px}.pc-val div{display:grid;gap:1px}.pc-val span{font-size:11.5px;color:var(--mute)}.pc-val b{font-size:16px;font-weight:600}.pc-val small{font-size:11.5px;color:var(--mute)}
+.pc-val.vazio{grid-template-columns:1fr;background:transparent;border:1px dashed var(--line)}.pc-val.vazio span{font-size:13px}
+.pc-act{display:flex;justify-content:space-between;align-items:center;margin-top:auto}.btn.sm{min-height:34px;padding:4px 14px;font-size:13.5px}
 .salres{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 10px}.salres div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.salres b{font-size:17px;color:var(--gr)}.salres span{font-size:12.5px;color:var(--mute)}
 .sal{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--grs)}#sMensal{font-size:13px;color:var(--mute)}
 .grp h2 .num{color:var(--gr)}
@@ -214,7 +227,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 <div class="scrim" id="scrim"></div>
 <div class="content">
 <header class="board">
-  <div class="acts"><button class="btn" id="bEquipe" type="button" hidden>Equipe</button><button class="btn" id="bSair" type="button">Sair</button></div>
+  <div class="acts"><button class="btn" id="bImp" type="button" hidden title="Importar a planilha de cadastro (atletas e comissão técnica)">Importar cadastro</button><input type="file" id="fImp" accept=".xlsx,.xls,.csv" hidden><button class="btn" id="bEquipe" type="button" hidden>Equipe</button><button class="btn" id="bSair" type="button">Sair</button></div>
   <button class="menu" id="menu" aria-label="Abrir tópicos" aria-controls="sb">☰ Tópicos</button>
   <h1><b>Vôlei Feminino Fluminense</b> · Custos da temporada 2027/28</h1>
   <div class="score">
@@ -253,14 +266,22 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
       <label class="full"><span id="fSubL">Subitem</span><input id="fSub" required></label>
       <div class="full sal" id="salBox" hidden>
         <div class="f">
-          <label>CPF<input id="sCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></label>
+          <p class="full vsec">Identificação</p>
           <label id="sFunL"><span id="sFunT">Posição</span><select id="sFun"></select></label>
           <label id="sFunOL" hidden>Qual?<input id="sFunO"></label>
           <label id="sCamL">Número da camisa<input id="sCam" inputmode="numeric" maxlength="3"></label>
+          <label class="soEl">Nome na camisa<input id="sApe"></label>
           <label>Data de nascimento<input id="sNasc" type="date"></label>
           <label>Idade<input id="sIdade" readonly tabindex="-1" placeholder="calculada"></label>
-          <label>E-mail<input id="sMail" type="email" placeholder="nome@email.com"></label>
+          <label class="soEl">Altura<input id="sAlt" placeholder="1,85 m"></label>
+          <label class="soEl">Peso<input id="sPeso" placeholder="75 kg"></label>
+          <label>CPF<input id="sCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></label>
+          <label>RG / documento<input id="sRg"></label>
+          <label>Órgão emissor<input id="sOrg"></label>
+          <p class="full vsec">Contato</p>
           <label>Telefone<input id="sTel" type="tel" inputmode="tel" placeholder="(21) 99999-9999"></label>
+          <label>E-mail<input id="sMail" type="email" placeholder="nome@email.com"></label>
+          <p class="full vsec">Contrato e valores</p>
           <label>Data de início<input id="sIni" type="date"></label>
           <label>Data final<input id="sFim" type="date"></label>
           <label>Período (meses)<input id="sMes" inputmode="decimal" placeholder="calculado pelas datas"></label>
@@ -268,8 +289,9 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
           <label>Valor mensal imagem (R$)<input id="sImg" inputmode="decimal" placeholder="0,00"></label>
           <label>Valor total mensal (R$)<input id="sTotM" readonly tabindex="-1"></label>
           <label class="full">Total da temporada (R$)<input id="sTotT" readonly tabindex="-1"></label>
-          <label>Plano de saúde (operadora)<input id="sPlano" placeholder="Ex.: Unimed"></label>
-          <label>Nº da carteira do plano<input id="sCart" inputmode="numeric"></label>
+          <p class="full vsec">Plano de saúde</p>
+          <label>Operadora<input id="sPlano" placeholder="Ex.: Unimed"></label>
+          <label>Nº da carteira<input id="sCart" inputmode="numeric"></label>
           <label>Validade da carteira<input id="sCartVal" type="date"></label>
         </div>
       </div>
@@ -336,9 +358,25 @@ let names={},me=null,usr=null,canW=true,items=[],db=null,col=null,filtro=null,se
 
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2600)}
 
+const soDig=v=>String(v??"").replace(/\D/g,"");
+const iniciais=n=>{const w=String(n||"").split(/\s+/).filter(x=>x&&!["de","da","do","das","dos","e"].includes(x.toLowerCase()));return((w[0]||"")[0]||"")+(w.length>1?w[w.length-1][0]:"")};
+function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT"];
+  if(!its.length)return `<div class="empty">Ninguém cadastrado ainda. Use <b>+ Novo subitem</b> ou <b>Importar cadastro</b>.</div>`;
+  const l=[...its].sort(el?(a,b)=>(Number(a.camisa)||999)-(Number(b.camisa)||999)||a.subitem.localeCompare(b.subitem):(a,b)=>((F.indexOf(a.funcao)+1||99)-(F.indexOf(b.funcao)+1||99))||(a.funcao||"").localeCompare(b.funcao||"")||a.subitem.localeCompare(b.subitem));
+  return `<div class="pgrid${el?"":" ct"}">${l.map(i=>{const id=idadeDe(i.nascimento),mm=Number(i.valor)||0;
+    const dados=[id!=null?["Idade",id+" anos"]:null,el&&i.altura?["Altura",i.altura]:null,el&&i.peso?["Peso",i.peso]:null,i.inicio&&i.fim?["Contrato",dBR(i.inicio)+" a "+dBR(i.fim)]:null].filter(Boolean);
+    return `<article class="pc${sel.has(i.id)?" sel":""}">
+      <div class="pc-top">${el?`<span class="pc-num">${esc(i.camisa||"–")}</span>`:`<span class="pc-ini" aria-hidden="true">${esc(iniciais(i.subitem).toUpperCase())}</span>`}
+        <div class="pc-id"><b>${esc(el&&i.apelido?i.apelido:i.subitem)}</b>${el&&i.apelido?`<small>${esc(i.subitem)}</small>`:""}<span class="pc-fun${i.funcao?"":" vaz"}">${esc(i.funcao||(el?"Posição a definir":"Função a definir"))}</span></div>
+        <input type="checkbox" data-id="${esc(i.id)}" ${sel.has(i.id)?"checked":""} aria-label="Selecionar ${esc(i.subitem)}"></div>
+      ${dados.length?`<dl class="pc-dados">${dados.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
+      ${i.telefone||i.email?`<div class="pc-ct">${i.telefone?`<a href="tel:${esc(soDig(i.telefone))}">${esc(i.telefone)}</a>`:""}${i.email?`<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`:""}</div>`:""}
+      <div class="pc-val${mm?"":" vazio"}">${mm?`<div><span>Mensal</span><b class="num">${brl(mm)}</b><small>CLT ${brl(Number(i.clt)||0)} · imagem ${brl(Number(i.imagem)||0)}</small></div><div><span>Temporada${Number(i.qtd)?` · ${esc(fmtIn(i.qtd))} meses`:""}</span><b class="num">${brl(totOf(i))}</b></div>`:`<span>Valores ainda não lançados</span>`}</div>
+      <div class="pc-act"><button class="btn sm" type="button" data-ed="${esc(i.id)}">Editar</button><button class="ic" type="button" data-del="${esc(i.id)}" aria-label="Excluir ${esc(i.subitem)}">✕</button></div>
+    </article>`}).join("")}</div>`}
 function render(){
   items.forEach(i=>{if(i.macro==="Custo de viagens")i.macro=VIA});
-  $("novo").textContent=filtro===CTV?"+ Novo profissional":"+ Novo subitem";
+  $("novo").textContent=filtro===CTV||filtro==="Salários CT"?"+ Novo profissional":filtro==="Salários elenco"?"+ Nova atleta":"+ Novo subitem";
   const cont=items.filter(conta);const total=cont.reduce((s,i)=>s+totOf(i),0);
   $("total").textContent=brl(total);$("nItens").textContent=items.length;$("nVal").textContent=items.filter(i=>totOf(i)>0).length;
   const por=MACROS.map(([m,c])=>{const its=items.filter(i=>i.macro===m);return{m,c,n:its.length,v:its.filter(conta).reduce((s,i)=>s+totOf(i),0)}});
@@ -360,7 +398,7 @@ function render(){
   const d=cv[0].v-cv[1].v;
   $("cen").innerHTML=(!filtro||filtro===PJ)?`<section class="cen"><h3>Produção de jogos · cenários</h3><p>Compare os ginásios. Só o cenário marcado entra no custo total da temporada.</p><div class="cgrid">${cv.map(x=>`<div class="cc${x.c===ativo?" on":""}"><div class="t">${esc(x.c)}${x.c===ativo?'<span class="tag">No total</span>':""}</div><div class="v num">${brl(x.v)}</div><small>${x.n} subite${x.n===1?"m":"ns"} do ginásio${comum?" + "+brl(comum)+" de custos fixos":""}</small>${x.c===ativo?"":`<button class="btn" data-cen="${esc(x.c)}">Usar no total</button>`}</div>`).join("")}</div>${d?`<div class="dif">${esc(d>0?"Tijuca":"Hebraica")} sai <b>${brl(Math.abs(d))}</b> mais barato.</div>`:""}</section>`:"";
   const rowH=i=>`<div class="row${sel.has(i.id)?" sel":""}${conta(i)?"":" off"}"><span class="ck"><input type="checkbox" data-id="${esc(i.id)}" ${sel.has(i.id)?"checked":""} aria-label="Selecionar"></span>
-    <span class="nm"><b>${esc(i.subitem)}</b>${i.via?`<span>${esc([i.via.ida?dBR(i.via.ida)+(i.via.volta?" a "+dBR(i.via.volta):""):"",...VCAT.filter(([k])=>Number(i.via[k])).map(([k,l])=>l+" "+brl(Number(i.via[k])))].filter(Boolean).join(" · "))}</span><span>${esc([i.via.trNome?"Traslado: "+[i.via.trNome,i.via.trTel,i.via.trEnd].filter(Boolean).join(", "):"",i.via.hoNome?"Hotel: "+[i.via.hoNome,i.via.hoTel,i.via.hoEnd].filter(Boolean).join(", "):""].filter(Boolean).join(" · "))}</span>`:""}${i.sal?`<span>${esc([i.funcao,i.camisa?"camisa "+i.camisa:"",idadeDe(i.nascimento)!=null?idadeDe(i.nascimento)+" anos":"",i.inicio&&i.fim?dBR(i.inicio)+" a "+dBR(i.fim):""].filter(Boolean).join(" · "))}</span><span>${esc(["CLT "+brl(Number(i.clt)||0),"imagem "+brl(Number(i.imagem)||0),i.telefone,i.email].filter(Boolean).join(" · "))}</span>`:""}${i.detalhe?`<span>${esc(i.detalhe)}</span>`:""}${i.autor&&names[i.autor]?`<span> · por ${esc(names[i.autor])}</span>`:""}</span>
+    <span class="nm"><b>${esc(i.subitem)}</b>${i.via?`<span>${esc([i.via.ida?dBR(i.via.ida)+(i.via.volta?" a "+dBR(i.via.volta):""):"",...VCAT.filter(([k])=>Number(i.via[k])).map(([k,l])=>l+" "+brl(Number(i.via[k])))].filter(Boolean).join(" · "))}</span><span>${esc([i.via.trNome?"Traslado: "+[i.via.trNome,i.via.trTel,i.via.trEnd].filter(Boolean).join(", "):"",i.via.hoNome?"Hotel: "+[i.via.hoNome,i.via.hoTel,i.via.hoEnd].filter(Boolean).join(", "):""].filter(Boolean).join(" · "))}</span>`:""}${i.sal?`<span>${esc([i.funcao,i.camisa?"camisa "+i.camisa+(i.apelido?" ("+i.apelido+")":""):"",idadeDe(i.nascimento)!=null?idadeDe(i.nascimento)+" anos":"",i.inicio&&i.fim?dBR(i.inicio)+" a "+dBR(i.fim):""].filter(Boolean).join(" · "))}</span><span>${esc(["CLT "+brl(Number(i.clt)||0),"imagem "+brl(Number(i.imagem)||0),i.telefone,i.email].filter(Boolean).join(" · "))}</span>`:""}${i.detalhe?`<span>${esc(i.detalhe)}</span>`:""}${i.autor&&names[i.autor]?`<span> · por ${esc(names[i.autor])}</span>`:""}</span>
     <span class="q r num">${i.qtd==null||i.qtd===""?"1":esc(fmtIn(i.qtd))}</span><span class="u r num">${brl(Number(i.valor)||0)}</span>
     <span class="tot r num">${brl(totOf(i))}</span><span class="mt">${i.qtd==null||i.qtd===""?1:esc(fmtIn(i.qtd))}${i.sal?" meses":""} × ${brl(Number(i.valor)||0)}${i.sal?"/mês":""}</span>
     <span class="act"><button class="ic" data-ed="${esc(i.id)}" aria-label="Editar">✎</button><button class="ic" data-del="${esc(i.id)}" aria-label="Excluir">✕</button></span></div>`;
@@ -375,8 +413,8 @@ function render(){
     html+=`<section class="grp"><h2><label><input type="checkbox" data-gm="${esc(m)}" ${all?"checked":""} aria-label="Selecionar ${esc(m)}">${esc(m)}</label><span class="num">${brl(its.filter(conta).reduce((s,i)=>s+totOf(i),0))}</span></h2>
     ${ehSal(m)?`<div class="salres"><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.valor)||0),0))}</b><span>folha mensal</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+totOf(i),0))}</b><span>custo na temporada</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.clt)||0),0))}</b><span>mensal CLT</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.imagem)||0),0))}</b><span>mensal imagem</span></div><div><b class="num">${its.length}</b><span>${m==="Salários elenco"?"atletas":"profissionais"}</span></div></div>`:""}
     ${m===VIA&&its.length?`<div class="salres">${VCAT.map(([k,l])=>`<div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.via?.[k])||0),0))}</b><span>${l}</span></div>`).join("")}<div><b class="num">${its.length}</b><span>viage${its.length===1?"m":"ns"}</span></div></div>`:""}
-    <div class="row hd"><span></span><span>${ehSal(m)?"Nome · função":"Subitem"}</span><span class="r">${ehSal(m)?"Meses":"Qtd"}</span><span class="r">${ehSal(m)?"Custo mensal":"Valor unit."}</span><span class="r">${ehSal(m)?"Temporada":"Custo"}</span><span></span></div>
-    <div class="rows">${its.length?(its.some(i=>i.cenario)?[["",null]].concat(CEN.map(c=>[c,c])).map(([lab,c])=>{const l=its.filter(i=>(i.cenario||null)===c);if(!l.length)return"";const on=!c||c===ativo;return (c?`<div class="sub${on?"":" off"}"><span>Cenário ${esc(c)} · ${on?"no total":"fora do total"}</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`:`<div class="sub"><span>Custos fixos · independem do ginásio</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`)+l.map(rowH).join("")}).join(""):its.map(rowH).join("")):`<div class="empty">Nenhum subitem nesta macro ainda.</div>`}</div></section>`;
+    ${ehSal(m)?pessoasH(its,m):`<div class="row hd"><span></span><span>${ehSal(m)?"Nome · função":"Subitem"}</span><span class="r">${ehSal(m)?"Meses":"Qtd"}</span><span class="r">${ehSal(m)?"Custo mensal":"Valor unit."}</span><span class="r">${ehSal(m)?"Temporada":"Custo"}</span><span></span></div>
+    <div class="rows">${its.length?(its.some(i=>i.cenario)?[["",null]].concat(CEN.map(c=>[c,c])).map(([lab,c])=>{const l=its.filter(i=>(i.cenario||null)===c);if(!l.length)return"";const on=!c||c===ativo;return (c?`<div class="sub${on?"":" off"}"><span>Cenário ${esc(c)} · ${on?"no total":"fora do total"}</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`:`<div class="sub"><span>Custos fixos · independem do ginásio</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`)+l.map(rowH).join("")}).join(""):its.map(rowH).join("")):`<div class="empty">Nenhum subitem nesta macro ainda.</div>`}</div>`}</section>`;
   }
   $("lista").innerHTML=html||`<div class="empty">Nenhum subitem encontrado.</div>`;
   const s=items.filter(i=>sel.has(i.id));
@@ -406,13 +444,14 @@ function abrir(it){editId=it?it.id:null;$("dlgT").textContent=it?"Editar subitem
   $("fMacro").value=it?it.macro:(filtro===CTV?"Salários CT":filtro===PLANO?"Salários elenco":filtro||MACROS[0][0]);$("fCen").value=it?.cenario||"";cenVis();$("fSub").value=it?.subitem||"";$("fDet").value=it?.detalhe||"";
   $("fQtd").value=fmtIn(it?.qtd);$("fVal").value=fmtIn(it?.valor);$("fObs").value=it?.obs||"";
   $("sFun").dataset.v=it?.funcao||"";$("sFunO").value="";$("sCpf").value=fmtCpf(it?.cpf);$("sCam").value=it?.camisa||"";$("sNasc").value=it?.nascimento||"";$("sIdade").value=idadeDe(it?.nascimento)!=null?idadeDe(it?.nascimento)+" anos":"";$("sMail").value=it?.email||"";$("sTel").value=it?.telefone||"";$("sIni").value=it?.inicio||"";$("sFim").value=it?.fim||"";$("sMes").value=it?.sal?fmtIn(it?.qtd):"";$("sClt").value=fmtIn(it?.clt);$("sImg").value=fmtIn(it?.imagem);
+  $("sApe").value=it?.apelido||"";$("sAlt").value=it?.altura||"";$("sPeso").value=it?.peso||"";$("sRg").value=it?.rg||"";$("sOrg").value=it?.orgaoRg||"";
   $("sPlano").value=it?.plano||"";$("sCart").value=it?.carteira||"";$("sCartVal").value=it?.carteiraVal||"";
   const vv=it?.via||{};$("vRod").value=vv.rodada||"1";$("vTur").value=vv.turno||"Turno";$("vCid").value=vv.cidade||"São Paulo";$("vIda").value=vv.ida||"";$("vVol").value=vv.volta||"";
   [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>$(id).value=fmtIn(vv[k]));
   [["vTrN","trNome"],["vTrT","trTel"],["vTrE","trEnd"],["vHoN","hoNome"],["vHoT","hoTel"],["vHoE","hoEnd"]].forEach(([id,k])=>$(id).value=vv[k]||"");
-  cenVis();delete $("sFun").dataset.v;prev();$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
+  cenVis();delete $("sFun").dataset.v;prev();if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
 function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;
-  if(sl){const el=m==="Salários elenco";$("sFunT").textContent=el?"Posição":"Função";$("sCamL").hidden=!el;const cur=$("sFun").dataset.v||$("sFun").value;$("sFun").innerHTML=FUNCOES[m].map(f=>`<option>${esc(f)}</option>`).join("");if(FUNCOES[m].includes(cur))$("sFun").value=cur;else if(cur&&cur!=="Outra"){$("sFun").value="Outra";$("sFunO").value=cur}funVis()}prev()}
+  if(sl){const el=m==="Salários elenco";$("sFunT").textContent=el?"Posição":"Função";$("sCamL").hidden=!el;document.querySelectorAll(".soEl").forEach(x=>x.hidden=!el);const cur=$("sFun").dataset.v||$("sFun").value;$("sFun").innerHTML=`<option value="">— a definir —</option>`+FUNCOES[m].map(f=>`<option>${esc(f)}</option>`).join("");if(!cur||FUNCOES[m].includes(cur))$("sFun").value=cur||"";else if(cur&&cur!=="Outra"){$("sFun").value="Outra";$("sFunO").value=cur}funVis()}prev()}
 $("fMacro").addEventListener("change",cenVis);
 function funVis(){$("sFunOL").hidden=$("sFun").value!=="Outra"}
 $("sFun").addEventListener("change",funVis);
@@ -431,7 +470,8 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();
   const d={macro:$("fMacro").value,subitem:$("fSub").value.trim(),detalhe:$("fDet").value.trim(),qtd:parse($("fQtd").value),valor:parse($("fVal").value)??0,obs:$("fObs").value.trim(),cenario:$("fMacro").value===PJ&&$("fCen").value?$("fCen").value:null,atualizado:new Date().toISOString()};
   if(ehSal(d.macro)){d.sal=true;d.funcao=$("sFun").value==="Outra"?($("sFunO").value.trim()||"Outra"):$("sFun").value;d.cpf=$("sCpf").value.trim();d.camisa=d.macro==="Salários elenco"?$("sCam").value.trim():"";d.nascimento=$("sNasc").value||null;d.email=$("sMail").value.trim();d.telefone=$("sTel").value.trim();d.inicio=$("sIni").value||null;d.fim=$("sFim").value||null;d.qtd=parse($("sMes").value)??0;d.clt=parse($("sClt").value)||0;d.imagem=parse($("sImg").value)||0;d.valor=d.clt+d.imagem;d.extra=0;d.detalhe=""}
   else{d.sal=false;d.extra=0}
-  if(d.sal){d.plano=$("sPlano").value.trim();d.carteira=$("sCart").value.trim();d.carteiraVal=$("sCartVal").value||null}
+  if(d.sal){const el=d.macro==="Salários elenco";d.apelido=el?$("sApe").value.trim():"";d.altura=el?$("sAlt").value.trim():"";d.peso=el?$("sPeso").value.trim():"";d.rg=$("sRg").value.trim();d.orgaoRg=$("sOrg").value.trim();
+    const old0=editId&&items.find(i=>i.id===editId);if(old0)["plano","carteira","carteiraVal"].forEach(k=>{if(old0[k]!=null&&d[k]===undefined)d[k]=old0[k]});d.plano=$("sPlano").value.trim();d.carteira=$("sCart").value.trim();d.carteiraVal=$("sCartVal").value||null}
   if(d.macro===VIA){const v={rodada:Number($("vRod").value),turno:$("vTur").value,cidade:$("vCid").value,ida:$("vIda").value||null,volta:$("vVol").value||null};
     [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>v[k]=parse($(id).value)||0);
     [["vTrN","trNome"],["vTrT","trTel"],["vTrE","trEnd"],["vHoN","hoNome"],["vHoT","hoTel"],["vHoE","hoEnd"]].forEach(([id,k])=>v[k]=$(id).value.trim());
@@ -471,11 +511,11 @@ $("exp").onclick=async()=>{
   ws2["!cols"]=[{wch:32},{wch:16},{wch:11},{wch:14}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Subitens");XLSX.utils.book_append_sheet(wb,ws2,"Resumo por macro");
   const ss=s.filter(i=>i.sal);
-  if(ss.length){const a3=[["Tópico","Nome","CPF","Posição / função","Camisa","Nascimento","Idade","E-mail","Telefone","Início","Fim","Meses","Mensal CLT","Mensal imagem","Total mensal","Total da temporada","Plano de saúde","Nº da carteira","Validade carteira"]];
-    ss.forEach(i=>a3.push([i.macro,i.subitem,i.cpf||"",i.funcao||"",i.camisa||"",dBR(i.nascimento),idadeDe(i.nascimento)??"",i.email||"",i.telefone||"",dBR(i.inicio),dBR(i.fim),Number(i.qtd)||0,Number(i.clt)||0,Number(i.imagem)||0,null,null,i.plano||"",i.carteira||"",dBR(i.carteiraVal)]));
+  if(ss.length){const a3=[["Tópico","Nome","CPF","Posição / função","Camisa","Nascimento","Idade","E-mail","Telefone","Início","Fim","Meses","Mensal CLT","Mensal imagem","Total mensal","Total da temporada","Plano de saúde","Nº da carteira","Validade carteira","Nome na camisa","RG / documento","Órgão emissor","Altura","Peso"]];
+    ss.forEach(i=>a3.push([i.macro,i.subitem,i.cpf||"",i.funcao||"",i.camisa||"",dBR(i.nascimento),idadeDe(i.nascimento)??"",i.email||"",i.telefone||"",dBR(i.inicio),dBR(i.fim),Number(i.qtd)||0,Number(i.clt)||0,Number(i.imagem)||0,null,null,i.plano||"",i.carteira||"",dBR(i.carteiraVal),i.apelido||"",i.rg||"",i.orgaoRg||"",i.altura||"",i.peso||""]));
     const n3=a3.length;const ws3=XLSX.utils.aoa_to_sheet(a3);
     for(let r=2;r<=n3;r++){["M","N"].forEach(c=>{if(ws3[c+r])ws3[c+r].z=cur});ws3["O"+r]={t:"n",f:`M${r}+N${r}`,v:0,z:cur};ws3["P"+r]={t:"n",f:`O${r}*L${r}`,v:0,z:cur}}
-    ws3["!cols"]=[{wch:16},{wch:28},{wch:15},{wch:20},{wch:7},{wch:11},{wch:6},{wch:26},{wch:16},{wch:11},{wch:11},{wch:7},{wch:14},{wch:14},{wch:14},{wch:16},{wch:16},{wch:20},{wch:12}];
+    ws3["!cols"]=[{wch:16},{wch:28},{wch:15},{wch:20},{wch:7},{wch:11},{wch:6},{wch:26},{wch:16},{wch:11},{wch:11},{wch:7},{wch:14},{wch:14},{wch:14},{wch:16},{wch:16},{wch:20},{wch:12},{wch:16},{wch:18},{wch:14},{wch:8},{wch:8}];
     XLSX.utils.book_append_sheet(wb,ws3,"Salários")}
   const sv=s.filter(i=>i.via);
   if(sv.length){const a4=[["Rodada","Turno","Cidade","Ida","Volta","Passagens extra","Passagens CBV","Traslado","Alimentação","Hospedagem","Custo financeiro","Traslado: empresa","Traslado: telefone","Traslado: endereço","Hotel","Hotel: telefone","Hotel: endereço"]];
@@ -497,6 +537,41 @@ async function equipe(){const sb=window.__sb;if(!sb)return;$("ulist").innerHTML=
   if(error){$("ulist").innerHTML='<p class="ajuda">Não foi possível carregar a equipe.</p>';return}
   $("ulist").innerHTML=data.map(p=>`<div class="urow"><div><b>${esc(p.nome||"Sem nome")}</b><small>${esc(p.email||"")}</small></div><select data-u="${esc(p.id)}" ${p.id===me?"disabled":""} aria-label="Acesso de ${esc(p.nome||p.email||"")}">${Object.entries(PAPEIS).map(([k,v])=>`<option value="${k}" ${p.papel===k?"selected":""}>${v}</option>`).join("")}</select></div>`).join("")||'<p class="ajuda">Ninguém criou conta ainda.</p>'}
 $("ulist").addEventListener("change",async e=>{const t=e.target;if(!t.dataset.u)return;const {error}=await window.__sb.from("perfis").update({papel:t.value}).eq("id",t.dataset.u);toast(error?"Não foi possível salvar":"Acesso atualizado")});
+const normN=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const titulo=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ").split(" ").map((w,i)=>i>0&&["de","da","do","das","dos","e"].includes(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+const frase=v=>{const t=String(v||"").trim().toLowerCase().replace(/\s+/g," ");return t.charAt(0).toUpperCase()+t.slice(1)};
+const MAPF={"TÉCNICO":"Técnico","AUXILIAR TÉCNICO":"Auxiliar técnico","ASSISTENTE TÉCNICO":"Assistente técnico","AUXILIAR DE QUADRA":"Auxiliar de quadra","FISIOTERAPEUTA":"Fisioterapeuta","MÉDICO":"Médico","ANALISTA DE DESEMPENHO":"Analista de desempenho","PREPARADOR FÍSICO":"Preparador físico"};
+const dataPlan=v=>{if(v==null||v==="")return null;if(typeof v==="number"){const d=XLSX.SSF.parse_date_code(v);return d?`${d.y}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`:null}const m=String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:null};
+function lerCadastro(rows){const out=[];let sec=null,h=null;
+  for(const r of rows){const a=String(r[0]??"").trim().toUpperCase();
+    if(a==="COMISSÃO TÉCNICA"||a==="COMISSAO TECNICA"){sec="Salários CT";h=null;continue}
+    if(a==="ATLETAS"||a==="ELENCO"){sec="Salários elenco";h=null;continue}
+    if(!sec)continue;
+    if(!h){if(r.some(c=>String(c).trim().toUpperCase()==="NOME")){h={};r.forEach((c,i)=>{const k=String(c).trim().toUpperCase();if(k&&!(k in h))h[k]=i})}continue}
+    const g=k=>h[k]==null?"":String(r[h[k]]??"").trim();const nome=g("NOME");if(!nome)continue;
+    const ci=h["CPF"];let cpf="";if(ci!=null)for(let j=0;j<3&&!cpf;j++)cpf=soDig(r[ci+j]);
+    const it={macro:sec,subitem:titulo(nome),cpf:cpf&&cpf.length<=11?fmtCpf(cpf.padStart(11,"0")):cpf,rg:g("RG"),orgaoRg:g("ÓRGÃO EMISSOR"),nascimento:h["DATA DE NASCIMENTO"]!=null?dataPlan(r[h["DATA DE NASCIMENTO"]]):null,email:g("EMAIL").toLowerCase(),telefone:g("TELEFONE").replace(/\s+/g," ")};
+    if(/passaporte/i.test(it.rg)){it.rg=it.rg.replace(/passaporte/i,"").trim();it.orgaoRg=it.orgaoRg||"Passaporte"}
+    if(sec==="Salários elenco"){const c=String(r[0]??"").match(/^\s*(\d+)\s*-\s*(.*)$/);it.camisa=c?c[1]:"";it.apelido=c?titulo(c[2]):"";const al=g("ALTURA");it.altura=al?al.replace(".",",").replace(/\s*m$/i,"")+" m":"";it.peso=g("PESO").replace(/\s*kg/i," kg").replace(".",",")}
+    else it.funcao=MAPF[a]||frase(a);
+    out.push(it)}
+  return out}
+async function importarCadastro(file){
+  try{await loadXLSX()}catch{toast("Não foi possível carregar o leitor de planilhas");return}
+  let lidos;try{const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});lidos=lerCadastro(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""}))}catch{toast("Não consegui ler esta planilha");return}
+  if(!lidos.length){toast("Não encontrei as seções COMISSÃO TÉCNICA ou ATLETAS na planilha");return}
+  const acha=it=>items.find(i=>i.macro===it.macro&&((it.cpf&&soDig(i.cpf)&&soDig(i.cpf)===soDig(it.cpf))||normN(i.subitem)===normN(it.subitem)));
+  const nA=lidos.filter(i=>i.macro==="Salários elenco").length,nC=lidos.length-nA,nU=lidos.filter(acha).length;
+  if(!confirm(`Importar ${nA} atletas e ${nC} pessoas da comissão técnica?${nU?`\n${nU} já estão cadastradas e terão os dados pessoais atualizados (valores de salário não mudam).`:""}`))return;
+  let ok=0,er=0,n=0;
+  for(const it of lidos){const old=acha(it);const lim=Object.fromEntries(Object.entries(it).filter(([k,v])=>v!==""&&v!=null||k==="macro"));
+    let d;if(old){const{id,...resto}=old;d={...resto,...lim,funcao:it.funcao||old.funcao||"",atualizado:new Date().toISOString()};if(me&&old.autor!==me)d.editadoPor=me}
+    else d={funcao:"",camisa:"",apelido:"",...it,sal:true,detalhe:"",obs:"",cenario:null,inicio:null,fim:null,qtd:0,clt:0,imagem:0,valor:0,extra:0,ordem:Date.now()+(n++),autor:me||null,atualizado:new Date().toISOString()};
+    try{if(local||!col){const id=old?.id||("l"+Date.now()+n);items=items.filter(i=>i.id!==id).concat([{...d,id}])}else old?await col.doc(old.id).set(d):await col.add(d);ok++}catch{er++}}
+  if(local||!col)render();
+  toast(er?`${ok} importados, ${er} com erro`:`${ok} cadastros importados`);filtro="Salários elenco";render()}
+$("bImp").onclick=()=>{$("fImp").value="";$("fImp").click()};
+$("fImp").addEventListener("change",e=>{const f=e.target.files[0];if(f)importarCadastro(f)});
 $("bEquipe").onclick=equipe;$("uFechar").onclick=()=>$("ovU").classList.remove("show");
 $("bSair").onclick=()=>{if(window.supaSair)window.supaSair()};
 render();
@@ -506,6 +581,7 @@ render();
   db=await claude.use("db");
   $("portao").hidden=true;$("app").hidden=false;
   if(window.meuPapel&&window.meuPapel()==="admin")$("bEquipe").hidden=false;
+  $("bImp").hidden=!canW;
   if(!db){local=true;$("status").textContent="Modo local: os dados não ficam salvos nesta visualização.";return}
   col=db.collection("itens");cfg=db.doc("config/geral");
   cfg.onSnapshot(sn=>{const c=sn.exists&&sn.data().cenario;if(c&&CEN.includes(c)&&c!==ativo){ativo=c;render()}},()=>{});
