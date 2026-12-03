@@ -49,7 +49,7 @@ begin
   values (new.id,
           coalesce(nullif(new.raw_user_meta_data->>'nome',''), split_part(new.email,'@',1)),
           new.email,
-          case when lower(new.email) in ('marcello@maxilofacial.com.br','montysumabarros@gmail.com','rafael.rodriguez@fluminense.com.br') then 'admin' else 'pendente' end)
+          case when lower(new.email) in ('marcello@maxilofacial.com.br','montysumabarros@gmail.com','rafael.rodriguez@fluminense.com.br','marcelo.freitas@fluminense.com.br') then 'admin' else 'pendente' end)
   on conflict (id) do nothing;
   return new;
 end $$;
