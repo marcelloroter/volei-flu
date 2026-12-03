@@ -58,6 +58,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .grp h2 label{display:flex;gap:10px;align-items:center;cursor:pointer}
 .vsec{margin:8px 0 -2px;font-weight:700;font-size:13px;color:var(--ink2,inherit)}.plano td,.plano th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.plano{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}.plano th{font-size:12px;color:var(--mut,#666);font-weight:600}.vers{font-size:12px;opacity:.7;margin-top:6px}
 .btn.wa{display:inline-flex;align-items:center;gap:6px;background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none;justify-self:start;margin-top:4px}.btn.wa::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff}.vp-tr{grid-column:1/-1}
+.rodsub span:first-child{display:flex;gap:8px;align-items:baseline}.rodsub small{font-weight:400;color:var(--mute);font-size:12px}
 .vsub{margin:4px 0 -4px;font-size:12.5px;color:var(--mute)}
 .vt{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px;font:500 16px/1.2 Jost,sans-serif}.vt span{font:400 13.5px Inter,sans-serif;color:var(--mute)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
@@ -313,6 +314,12 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
           <label>Validade da carteira<input id="sCartVal" type="date"></label>
         </div>
       </div>
+      <div class="full sal" id="prodBox" hidden>
+        <div class="f">
+          <label>Rodada<select id="pRod"><option value="">Custo geral (sem rodada)</option><option value="1">Rodada 1</option><option value="2">Rodada 2</option><option value="3">Rodada 3</option><option value="4">Rodada 4</option><option value="5">Rodada 5</option><option value="6">Rodada 6</option><option value="7">Rodada 7</option><option value="8">Rodada 8</option><option value="9">Rodada 9</option><option value="10">Rodada 10</option><option value="11">Rodada 11</option></select></label>
+          <label>Turno<select id="pTur"><option>Turno</option><option>Returno</option></select></label>
+        </div>
+      </div>
       <div class="full sal" id="viaBox" hidden>
         <div class="f">
           <p class="full vsec">Jogo</p>
@@ -424,6 +431,13 @@ function fotoReduzida(file){return new Promise((ok,ko)=>{const u=URL.createObjec
   const r0=recorteRetrato(img);if(r0)x.drawImage(img,r0[0],r0[1],r0[2],r0[3],0,0,S,S);else{const r=Math.max(S/img.naturalWidth,S/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;x.drawImage(img,(S-w)/2,h>S?(S-h)*0.2:(S-h)/2,w,h)}
   URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.82))};img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};img.src=u})}
 const fotoOk=f=>typeof f==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(f);
+const rodKey=i=>i.rodada?(i.turno==="Returno"?100:0)+Number(i.rodada):0;
+function prodRodadas(its,rowH){const ks=[...new Set(its.map(rodKey))].sort((a,b)=>a-b);
+  return ks.map(k=>{const l=its.filter(i=>rodKey(i)===k).sort((a,b)=>(a.cenario||"").localeCompare(b.cenario||"")||(a.ordem??0)-(b.ordem??0));const sub=l.filter(conta).reduce((a,i)=>a+totOf(i),0);
+    const lab=k?`Rodada ${k%100} · ${k>=100?"Returno":"Turno"}`:"Custos gerais · sem rodada";
+    return `<div class="sub rodsub"><span>${lab}<small>${l.length} ite${l.length===1?"m":"ns"}</small></span><span class="num">${brl(sub)}</span></div>`+l.map(rowH).join("")}).join("")}
+function prodResumo(its){const c=its.filter(conta);const jogos=[...new Set(c.filter(i=>i.rodada).map(rodKey))];const porJ=c.filter(i=>i.rodada).reduce((a,i)=>a+totOf(i),0),ger=c.filter(i=>!i.rodada).reduce((a,i)=>a+totOf(i),0);
+  return `<div class="salres"><div><b class="num">${brl(porJ+ger)}</b><span>total da produção</span></div><div><b class="num">${brl(porJ)}</b><span>custos por rodada</span></div><div><b class="num">${jogos.length}</b><span>rodada${jogos.length===1?"":"s"} com custo</span></div><div><b class="num">${brl(jogos.length?porJ/jogos.length:0)}</b><span>média por rodada</span></div><div><b class="num">${brl(ger)}</b><span>custos gerais</span></div></div>`}
 function viagensH(its){
   if(!its.length)return `<div class="empty">Nenhuma viagem cadastrada. Use <b>+ Nova viagem</b> — cada viagem guarda jogo, logística, custos e prestadores.</div>`;
   const prest=(t,n,tel,e)=>n||tel||e?`<div class="vp"><span>${t}</span><b>${esc(n||"—")}</b>${tel?`<a href="tel:${esc(soDig(tel))}">${esc(tel)}</a>`:""}${e?`<small>${esc(e)}</small>`:""}</div>`:"";
@@ -493,9 +507,10 @@ function render(){
     const all=its.length&&its.every(i=>sel.has(i.id));
     html+=`<section class="grp"><h2><label><input type="checkbox" data-gm="${esc(m)}" ${all?"checked":""} aria-label="Selecionar ${esc(m)}">${esc(m)}</label><span class="num">${brl(its.filter(conta).reduce((s,i)=>s+totOf(i),0))}</span></h2>
     ${ehSal(m)?`<div class="salres"><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.valor)||0),0))}</b><span>folha mensal</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+totOf(i),0))}</b><span>custo na temporada</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.clt)||0),0))}</b><span>mensal CLT</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.imagem)||0),0))}</b><span>mensal imagem</span></div><div><b class="num">${its.length}</b><span>${m==="Salários elenco"?"atletas":"profissionais"}</span></div></div>`:""}
+    ${m===PJ&&its.length?prodResumo(its):""}
     ${m===VIA&&its.length?`<div class="salres">${VCAT.map(([k,l])=>`<div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.via?.[k])||0),0))}</b><span>${l}${k==="pExtra"?` · ${its.reduce((a,i)=>a+(Number(i.via?.pExtraQtd)||0),0)} passagens`:""}</span></div>`).join("")}<div><b class="num">${its.length}</b><span>viage${its.length===1?"m":"ns"}</span></div></div>`:""}
     ${m===VIA?viagensH(its):ehSal(m)?pessoasH(its,m):`<div class="row hd"><span></span><span>${ehSal(m)?"Nome · função":"Subitem"}</span><span class="r">${ehSal(m)?"Meses":"Qtd"}</span><span class="r">${ehSal(m)?"Custo mensal":"Valor unit."}</span><span class="r">${ehSal(m)?"Temporada":"Custo"}</span><span></span></div>
-    <div class="rows">${its.length?(its.some(i=>i.cenario)?[["",null]].concat(CEN.map(c=>[c,c])).map(([lab,c])=>{const l=its.filter(i=>(i.cenario||null)===c);if(!l.length)return"";const on=!c||c===ativo;return (c?`<div class="sub${on?"":" off"}"><span>Cenário ${esc(c)} · ${on?"no total":"fora do total"}</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`:`<div class="sub"><span>Custos fixos · independem do ginásio</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`)+l.map(rowH).join("")}).join(""):its.map(rowH).join("")):`<div class="empty">Nenhum subitem nesta macro ainda.</div>`}</div>`}</section>`;
+    <div class="rows">${its.length?(m===PJ&&its.some(i=>i.rodada)?prodRodadas(its,rowH):its.some(i=>i.cenario)?[["",null]].concat(CEN.map(c=>[c,c])).map(([lab,c])=>{const l=its.filter(i=>(i.cenario||null)===c);if(!l.length)return"";const on=!c||c===ativo;return (c?`<div class="sub${on?"":" off"}"><span>Cenário ${esc(c)} · ${on?"no total":"fora do total"}</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`:`<div class="sub"><span>Custos fixos · independem do ginásio</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`)+l.map(rowH).join("")}).join(""):its.map(rowH).join("")):`<div class="empty">Nenhum subitem nesta macro ainda.</div>`}</div>`}</section>`;
   }
   $("lista").innerHTML=html||`<div class="empty">Nenhum subitem encontrado.</div>`;
   const s=items.filter(i=>sel.has(i.id));
@@ -525,15 +540,17 @@ function abrir(it){editId=it?it.id:null;$("dlgT").textContent=it?"Editar subitem
   $("fMacro").value=it?it.macro:(filtro===CTV?"Salários CT":filtro===PLANO?"Salários elenco":filtro||MACROS[0][0]);$("fCen").value=it?.cenario||"";cenVis();$("fSub").value=it?.subitem||"";$("fDet").value=it?.detalhe||"";
   $("fQtd").value=fmtIn(it?.qtd);$("fVal").value=fmtIn(it?.valor);$("fObs").value=it?.obs||"";
   $("sFun").dataset.v=it?.funcao||"";$("sFunO").value="";$("sCpf").value=fmtCpf(it?.cpf);$("sCam").value=it?.camisa||"";$("sNasc").value=it?.nascimento||"";$("sIdade").value=idadeDe(it?.nascimento)!=null?idadeDe(it?.nascimento)+" anos":"";$("sMail").value=it?.email||"";$("sTel").value=it?.telefone||"";$("sIni").value=it?.inicio||"";$("sFim").value=it?.fim||"";$("sMes").value=it?.sal?fmtIn(it?.qtd):"";$("sClt").value=fmtIn(it?.clt);$("sImg").value=fmtIn(it?.imagem);
+  $("pRod").value=it?.rodada?String(it.rodada):(it?"":(ultimaRod.r||""));$("pTur").value=it?.turno||(it?"Turno":(ultimaRod.t||"Turno"));
   fotoAtual=fotoOk(it?.foto)?it.foto:"";mostraFoto();if(!fotoAtual&&it&&FOTOS_PADRAO[normN(it.subitem)])$("sFotoV").innerHTML=`<img src="${FOTOS_PADRAO[normN(it.subitem)]}" alt="Foto">`;
   $("sApe").value=it?.apelido||"";$("sAlt").value=it?.altura||"";$("sPeso").value=it?.peso||"";$("sRg").value=it?.rg||"";$("sOrg").value=it?.orgaoRg||"";
   $("sPlano").value=it?.plano||"";$("sCart").value=it?.carteira||"";$("sCartVal").value=it?.carteiraVal||"";
   const vv=it?.via||{};VTXT.forEach(([id,k])=>$(id).value=vv[k]!=null&&vv[k]!==""?String(vv[k]):(VDEF[id]||""));
   [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>$(id).value=fmtIn(vv[k]));
   cenVis();delete $("sFun").dataset.v;prev();waForm();if($("fMacro").value===VIA)$("dlgT").textContent=it?"Viagem: "+it.subitem:"Nova viagem";else if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
-function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;
+function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("prodBox").hidden=m!==PJ;$("pTur").disabled=!$("pRod").value;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;
   if(sl){const el=m==="Salários elenco";$("sFunT").textContent=el?"Posição":"Função";$("sCamL").hidden=!el;document.querySelectorAll(".soEl").forEach(x=>x.hidden=!el);const cur=$("sFun").dataset.v||$("sFun").value;$("sFun").innerHTML=`<option value="">— a definir —</option>`+FUNCOES[m].map(f=>`<option>${esc(f)}</option>`).join("");if(!cur||FUNCOES[m].includes(cur))$("sFun").value=cur||"";else if(cur&&cur!=="Outra"){$("sFun").value="Outra";$("sFunO").value=cur}funVis()}prev()}
 $("fMacro").addEventListener("change",cenVis);
+$("pRod").addEventListener("change",()=>{$("pTur").disabled=!$("pRod").value});
 function waForm(){const v={};VTXT.forEach(([id,k])=>v[k]=$(id).value.trim());const l=waLink(v.trTel,waMsgTr(v));$("vTrW").hidden=!l;if(l)$("vTrW").href=l}
 ["vTrT","vTrR","vCid","vRod","vTur","vIda","vIdaH","vVol","vVolH","vPess"].forEach(id=>{$(id).addEventListener("input",waForm);$(id).addEventListener("change",waForm)});
 $("vTrC").addEventListener("input",()=>{$("vTrC").value=fmtCnpj($("vTrC").value)});
@@ -554,6 +571,7 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();
   const d={macro:$("fMacro").value,subitem:$("fSub").value.trim(),detalhe:$("fDet").value.trim(),qtd:parse($("fQtd").value),valor:parse($("fVal").value)??0,obs:$("fObs").value.trim(),cenario:$("fMacro").value===PJ&&$("fCen").value?$("fCen").value:null,atualizado:new Date().toISOString()};
   if(ehSal(d.macro)){d.sal=true;d.funcao=$("sFun").value==="Outra"?($("sFunO").value.trim()||"Outra"):$("sFun").value;d.cpf=$("sCpf").value.trim();d.camisa=d.macro==="Salários elenco"?$("sCam").value.trim():"";d.nascimento=$("sNasc").value||null;d.email=$("sMail").value.trim();d.telefone=$("sTel").value.trim();d.inicio=$("sIni").value||null;d.fim=$("sFim").value||null;d.qtd=parse($("sMes").value)??0;d.clt=parse($("sClt").value)||0;d.imagem=parse($("sImg").value)||0;d.valor=d.clt+d.imagem;d.extra=0;d.detalhe=""}
   else{d.sal=false;d.extra=0}
+  if(d.macro===PJ){d.rodada=$("pRod").value?Number($("pRod").value):null;d.turno=d.rodada?$("pTur").value:null;ultimaRod={r:$("pRod").value,t:$("pTur").value}}else{delete d.rodada;delete d.turno}
   if(d.sal){d.foto=fotoAtual||"";const el=d.macro==="Salários elenco";d.apelido=el?$("sApe").value.trim():"";d.altura=el?$("sAlt").value.trim():"";d.peso=el?$("sPeso").value.trim():"";d.rg=$("sRg").value.trim();d.orgaoRg=$("sOrg").value.trim();
     const old0=editId&&items.find(i=>i.id===editId);if(old0)["plano","carteira","carteiraVal"].forEach(k=>{if(old0[k]!=null&&d[k]===undefined)d[k]=old0[k]});d.plano=$("sPlano").value.trim();d.carteira=$("sCart").value.trim();d.carteiraVal=$("sCartVal").value||null}
   if(d.macro===VIA){const v={};VTXT.forEach(([id,k])=>v[k]=$(id).value.trim());v.rodada=Number(v.rodada);v.pessoas=v.pessoas?Number(soDig(v.pessoas)):"";v.pExtraQtd=v.pExtraQtd?Number(soDig(v.pExtraQtd)):"";
@@ -652,7 +670,7 @@ async function importarCadastro(file){
     try{if(local||!col){const id=old?.id||("l"+Date.now()+n);items=items.filter(i=>i.id!==id).concat([{...d,id}])}else old?await col.doc(old.id).set(d):await col.add(d);ok++}catch{er++}}
   if(local||!col)render();
   toast(er?`${ok} importados, ${er} com erro`:`${ok} cadastros importados`);filtro="Salários elenco";render()}
-let fotoAtual="",fotoPara=null;
+let fotoAtual="",fotoPara=null,ultimaRod={};
 function mostraFoto(){$("sFotoV").innerHTML=fotoAtual?`<img src="${fotoAtual}" alt="Foto">`:`<span>Sem foto</span>`;$("sFotoX").hidden=!fotoAtual}
 $("sFotoF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{fotoAtual=await fotoReduzida(f);mostraFoto()}catch{toast("Não consegui abrir esta imagem")}});
 $("sFotoX").onclick=()=>{fotoAtual="";mostraFoto()};
