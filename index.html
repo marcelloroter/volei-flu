@@ -321,9 +321,9 @@ const parse=s=>{s=String(s??"").trim().replace(/[R$\s]/g,"");if(!s)return null;i
 const fmtIn=n=>n==null?"":String(n).replace(".",",");
 const totOf=it=>(Number(it.valor)||0)*(it.qtd==null||it.qtd===""?1:Number(it.qtd)||0)+(Number(it.extra)||0);
 const SAL=["Salários elenco","Salários CT"];const ehSal=m=>SAL.includes(m);
-const VIA="Viagens Superliga",PLANO="__plano";const VCAT=[["pExtra","Passagens extra"],["pCbv","Passagens CBV"],["traslado","Traslado"],["alimentacao","Alimentação"],["hospedagem","Hospedagem"]];
+const VIA="Viagens Superliga",PLANO="__plano",CTV="__ct";const VCAT=[["pExtra","Passagens extra"],["pCbv","Passagens CBV"],["traslado","Traslado"],["alimentacao","Alimentação"],["hospedagem","Hospedagem"]];
 const vSoma=()=>["vPExt","vPCbv","vTras","vAlim","vHosp"].reduce((a,id)=>a+(parse($(id).value)||0),0);
-const FUNCOES={"Salários elenco":["Levantadora","Ponteira","Central","Oposta","Líbero","Outra"],"Salários CT":["Técnico(a)","Assistente técnico","Preparador(a) físico(a)","Fisioterapeuta","Médico(a)","Nutricionista","Psicólogo(a)","Estatístico(a)","Supervisor(a)","Massagista","Roupeiro(a)","Outra"]};
+const FUNCOES={"Salários elenco":["Levantadora","Ponteira","Central","Oposta","Líbero","Outra"],"Salários CT":["Técnico","Auxiliar técnico","Assistente técnico","Auxiliar de quadra","Fisioterapeuta","Médico","Analista de desempenho","Preparador físico","Outra"]};
 const idadeDe=n=>{if(!n)return null;const d=new Date(n+"T12:00"),h=new Date();let a=h.getFullYear()-d.getFullYear();if(h.getMonth()<d.getMonth()||(h.getMonth()===d.getMonth()&&h.getDate()<d.getDate()))a--;return a>=0?a:null};
 const fmtCpf=v=>{const d=String(v||"").replace(/\D/g,"").slice(0,11);return d.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2")};
 const dBR=x=>x?new Date(x+"T12:00").toLocaleDateString("pt-BR"):"";
@@ -338,12 +338,17 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");cle
 
 function render(){
   items.forEach(i=>{if(i.macro==="Custo de viagens")i.macro=VIA});
+  $("novo").textContent=filtro===CTV?"+ Novo profissional":"+ Novo subitem";
   const cont=items.filter(conta);const total=cont.reduce((s,i)=>s+totOf(i),0);
   $("total").textContent=brl(total);$("nItens").textContent=items.length;$("nVal").textContent=items.filter(i=>totOf(i)>0).length;
   const por=MACROS.map(([m,c])=>{const its=items.filter(i=>i.macro===m);return{m,c,n:its.length,v:its.filter(conta).reduce((s,i)=>s+totOf(i),0)}});
   $("stack").innerHTML=total?por.filter(p=>p.v>0).map(p=>`<span style="width:${p.v/total*100}%;background:${p.c}" title="${esc(p.m)}"></span>`).join(""):"";
   $("nav").innerHTML=`<button class="ni ov${filtro?"":" on"}" data-m=""><i></i><span class="n">Visão geral</span><span class="v">${brl(total)}</span></button><div class="sep">Tópicos de custo</div>`+por.map(p=>`<button class="ni${filtro===p.m?" on":""}" data-m="${esc(p.m)}"><i style="background:${p.c}"></i><span class="n">${esc(p.m)}</span><span class="v">${brl(p.v)}${p.m===PJ?" · "+esc(ativo):""}</span></button>`).join("");
-  $("nav").insertAdjacentHTML("beforeend",`<div class="sep">Cadastros</div><button class="ni${filtro===PLANO?" on":""}" data-m="${PLANO}"><i style="background:#0e6b47"></i><span class="n">Plano de saúde</span><span class="v">${items.filter(i=>i.sal&&i.carteira).length}/${items.filter(i=>i.sal).length}</span></button>`);
+  $("nav").insertAdjacentHTML("beforeend",`<div class="sep">Cadastros</div><button class="ni${filtro===CTV?" on":""}" data-m="${CTV}"><i style="background:#8cc4a8"></i><span class="n">Comissão técnica</span><span class="v">${items.filter(i=>i.macro==="Salários CT").length} profissiona${items.filter(i=>i.macro==="Salários CT").length===1?"l":"is"}</span></button><button class="ni${filtro===PLANO?" on":""}" data-m="${PLANO}"><i style="background:#0e6b47"></i><span class="n">Plano de saúde</span><span class="v">${items.filter(i=>i.sal&&i.carteira).length}/${items.filter(i=>i.sal).length}</span></button>`);
+  if(filtro===CTV){$("chips").hidden=true;$("cen").innerHTML="";const q=$("q").value.trim().toLowerCase();const F=FUNCOES["Salários CT"];
+    const l=items.filter(i=>i.macro==="Salários CT"&&(!q||(i.subitem+" "+(i.funcao||"")).toLowerCase().includes(q))).sort((a,b)=>((F.indexOf(a.funcao)+1||99)-(F.indexOf(b.funcao)+1||99))||a.subitem.localeCompare(b.subitem));
+    const falta=F.filter(f=>f!=="Outra"&&!items.some(i=>i.macro==="Salários CT"&&i.funcao===f));
+    $("lista").innerHTML=`<p class="ajuda" style="margin:0 0 12px">Use <b>+ Novo profissional</b> para incluir alguém. Os dados ficam no cadastro de Salários CT (✎ para editar).</p><section class="grp"><h2><span>Comissão técnica</span><span class="num">${l.length} profissiona${l.length===1?"l":"is"}</span></h2>${l.length?`<table class="plano"><thead><tr><th>Função</th><th>Nome</th><th>Telefone</th><th>E-mail</th><th></th></tr></thead><tbody>${l.map(i=>`<tr><td><b>${esc(i.funcao||"")}</b></td><td>${esc(i.subitem)}</td><td>${esc(i.telefone||"")}</td><td>${esc(i.email||"")}</td><td><button class="ic" data-ed="${esc(i.id)}" aria-label="Editar">✎</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">Nenhum profissional cadastrado ainda.</div>`}${falta.length?`<p class="ajuda">Funções ainda sem nome: ${esc(falta.join(", "))}.</p>`:""}</section>`;return}
   if(filtro===PLANO){$("chips").hidden=true;$("cen").innerHTML="";const q=$("q").value.trim().toLowerCase();
     const tab=m=>{const l=items.filter(i=>i.macro===m&&(!q||(i.subitem+" "+(i.carteira||"")).toLowerCase().includes(q))).sort((a,b)=>(Number(a.camisa)||999)-(Number(b.camisa)||999)||a.subitem.localeCompare(b.subitem));
       return `<section class="grp"><h2><span>${m==="Salários elenco"?"Atletas":"Comissão técnica"}</span><span class="num">${l.filter(i=>i.carteira).length} de ${l.length} com carteira</span></h2>${l.length?`<table class="plano"><thead><tr>${m==="Salários elenco"?"<th>Nº</th>":""}<th>Nome</th><th>${m==="Salários elenco"?"Posição":"Função"}</th><th>Operadora</th><th>Nº da carteira</th><th>Validade</th><th></th></tr></thead><tbody>${l.map(i=>`<tr>${m==="Salários elenco"?`<td>${esc(i.camisa||"")}</td>`:""}<td>${esc(i.subitem)}</td><td>${esc(i.funcao||"")}</td><td>${esc(i.plano||"")}</td><td class="num"><b>${esc(i.carteira||"—")}</b></td><td>${dBR(i.carteiraVal)}</td><td><button class="ic" data-ed="${esc(i.id)}" aria-label="Editar">✎</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">Cadastre as pessoas em ${esc(m)} para registrar a carteira.</div>`}</section>`};
@@ -398,7 +403,7 @@ $("selNone").onclick=()=>{sel.clear();render()};
 
 $("fMacro").innerHTML=MACROS.map(([m])=>`<option>${esc(m)}</option>`).join("");
 function abrir(it){editId=it?it.id:null;$("dlgT").textContent=it?"Editar subitem":"Novo subitem";
-  $("fMacro").value=it?it.macro:(filtro&&filtro!==PLANO?filtro:filtro===PLANO?"Salários elenco":MACROS[0][0]);$("fCen").value=it?.cenario||"";cenVis();$("fSub").value=it?.subitem||"";$("fDet").value=it?.detalhe||"";
+  $("fMacro").value=it?it.macro:(filtro===CTV?"Salários CT":filtro===PLANO?"Salários elenco":filtro||MACROS[0][0]);$("fCen").value=it?.cenario||"";cenVis();$("fSub").value=it?.subitem||"";$("fDet").value=it?.detalhe||"";
   $("fQtd").value=fmtIn(it?.qtd);$("fVal").value=fmtIn(it?.valor);$("fObs").value=it?.obs||"";
   $("sFun").dataset.v=it?.funcao||"";$("sFunO").value="";$("sCpf").value=fmtCpf(it?.cpf);$("sCam").value=it?.camisa||"";$("sNasc").value=it?.nascimento||"";$("sIdade").value=idadeDe(it?.nascimento)!=null?idadeDe(it?.nascimento)+" anos":"";$("sMail").value=it?.email||"";$("sTel").value=it?.telefone||"";$("sIni").value=it?.inicio||"";$("sFim").value=it?.fim||"";$("sMes").value=it?.sal?fmtIn(it?.qtd):"";$("sClt").value=fmtIn(it?.clt);$("sImg").value=fmtIn(it?.imagem);
   $("sPlano").value=it?.plano||"";$("sCart").value=it?.carteira||"";$("sCartVal").value=it?.carteiraVal||"";
