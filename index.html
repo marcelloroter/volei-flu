@@ -57,6 +57,19 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .grp h2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 0 8px;font:400 19px/1.25 Jost,sans-serif;color:var(--ink)}
 .grp h2 label{display:flex;gap:10px;align-items:center;cursor:pointer}
 .vsec{margin:8px 0 -2px;font-weight:700;font-size:13px;color:var(--ink2,inherit)}.plano td,.plano th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.plano{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}.plano th{font-size:12px;color:var(--mut,#666);font-weight:600}.vers{font-size:12px;opacity:.7;margin-top:6px}
+.vsub{margin:4px 0 -4px;font-size:12.5px;color:var(--mute)}
+.vt{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px;font:500 16px/1.2 Jost,sans-serif}.vt span{font:400 13.5px Inter,sans-serif;color:var(--mute)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.vc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}.vc.sel{border-color:var(--vd);box-shadow:0 0 0 2px var(--vds)}.vc.canc{opacity:.6}
+.vc-h{display:flex;gap:12px;align-items:flex-start}.vc-h input{margin-top:4px;width:18px;height:18px;accent-color:var(--vd)}
+.vc-rod{flex:none;width:56px;height:56px;border-radius:14px;background:var(--vd);color:#fff;display:grid;place-items:center;align-content:center;font:600 22px/1 Jost,sans-serif}.vc-rod small{font:500 9.5px/1 Inter,sans-serif;opacity:.85;margin-bottom:3px}
+.vc-t{flex:1;display:grid;gap:1px}.vc-t b{font:500 18px/1.2 Jost,sans-serif}.vc-t span{font-size:13px;color:var(--mute)}
+.vc-sit{flex:none;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--grs);color:var(--gr)}.vc-sit.s-confirmada{background:var(--vds);color:var(--vd)}.vc-sit.s-realizada{background:var(--line);color:var(--ink)}.vc-sit.s-cancelada{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.vc-b{border-top:1px solid var(--line);padding-top:10px}.vc-b h4{margin:0 0 6px;font:600 12px/1.2 Inter,sans-serif;color:var(--mute)}
+.vc-dl,.vc-cs{margin:0;display:grid;gap:4px}.vc-dl div,.vc-cs div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.vc-dl dt,.vc-cs dt{color:var(--mute)}.vc-dl dd,.vc-cs dd{margin:0;text-align:right}
+.vc-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg)}.vc-tot span{font-size:12.5px;color:var(--mute)}.vc-tot b{font-size:17px;color:var(--gr)}
+.vc-pr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vp{display:grid;gap:1px;font-size:13px}.vp span{font-size:11.5px;color:var(--mute)}.vp a{color:var(--ink)}.vp small{color:var(--mute);font-size:12px}
+.vc-vaz{margin:0;font-size:13px;color:var(--mute)}.vc-obs{margin:0;font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding-left:8px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s}
 .pc:hover{border-color:color-mix(in srgb,var(--gr) 35%,var(--line))}.pc.sel{border-color:var(--vd);box-shadow:0 0 0 2px var(--vds)}
@@ -300,23 +313,45 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
       </div>
       <div class="full sal" id="viaBox" hidden>
         <div class="f">
+          <p class="full vsec">Jogo</p>
           <label>Rodada<select id="vRod"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option></select></label>
           <label>Turno<select id="vTur"><option>Turno</option><option>Returno</option></select></label>
-          <label class="full">Cidade<select id="vCid"><option>São Paulo</option><option>Bauru</option><option>Brusque</option><option>Londrina</option><option>Belo Horizonte</option><option>Uberlândia</option><option>Brasília</option></select></label>
+          <label>Cidade<select id="vCid"><option>São Paulo</option><option>Bauru</option><option>Brusque</option><option>Londrina</option><option>Belo Horizonte</option><option>Uberlândia</option><option>Brasília</option></select></label>
+          <label>Situação<select id="vSit"><option>Planejada</option><option>Confirmada</option><option>Realizada</option><option>Cancelada</option></select></label>
+          <label>Adversário<input id="vAdv"></label>
+          <label>Ginásio<input id="vGin"></label>
+          <label>Data do jogo<input id="vJData" type="date"></label>
+          <label>Horário do jogo<input id="vJHora" type="time"></label>
+          <p class="full vsec">Logística</p>
+          <label>Transporte<select id="vTransp"><option value="">—</option><option>Avião</option><option>Ônibus</option><option>Van</option><option>Carro</option></select></label>
+          <label>Pessoas na delegação<input id="vPess" inputmode="numeric"></label>
           <label>Data de ida<input id="vIda" type="date"></label>
+          <label>Horário de saída<input id="vIdaH" type="time"></label>
+          <label class="full">Ida: voo / empresa / observação<input id="vIdaI" placeholder="Ex.: LATAM LA3456, saída do Galeão"></label>
           <label>Data de volta<input id="vVol" type="date"></label>
-          <label>Passagens extra (R$)<input id="vPExt" inputmode="decimal" placeholder="0,00"></label>
+          <label>Horário de volta<input id="vVolH" type="time"></label>
+          <label class="full">Volta: voo / empresa / observação<input id="vVolI"></label>
+          <p class="full vsec">Custos</p>
+          <label>Passagens extra (quantidade)<input id="vPExtQ" inputmode="numeric" placeholder="0"></label>
+          <label>Passagens extra — valor total (R$)<input id="vPExt" inputmode="decimal" placeholder="0,00"></label>
           <label>Passagens CBV (R$)<input id="vPCbv" inputmode="decimal" placeholder="0,00"></label>
           <label>Custo de traslado (R$)<input id="vTras" inputmode="decimal" placeholder="0,00"></label>
           <label>Custo de alimentação (R$)<input id="vAlim" inputmode="decimal" placeholder="0,00"></label>
           <label>Custo de hospedagem (R$)<input id="vHosp" inputmode="decimal" placeholder="0,00"></label>
           <label>Custo financeiro da viagem (R$)<input id="vTot" readonly tabindex="-1"></label>
-          <p class="full vsec">Empresa de traslado</p>
+          <p class="full vsec">Prestadores</p>
+          <p class="full vsub">Empresa de traslado</p>
           <label>Nome<input id="vTrN"></label><label>Telefone<input id="vTrT" type="tel"></label>
           <label class="full">Endereço<input id="vTrE"></label>
-          <p class="full vsec">Hotel</p>
+          <p class="full vsub">Hotel</p>
           <label>Nome<input id="vHoN"></label><label>Telefone<input id="vHoT" type="tel"></label>
           <label class="full">Endereço<input id="vHoE"></label>
+          <p class="full vsub">Alimentação (restaurante)</p>
+          <label>Nome<input id="vAlN"></label><label>Telefone<input id="vAlT" type="tel"></label>
+          <label class="full">Endereço<input id="vAlE"></label>
+          <p class="full vsub">Agência / companhia aérea</p>
+          <label>Nome<input id="vAgN"></label><label>Telefone<input id="vAgT" type="tel"></label>
+          <label class="full">Contato / observação<input id="vAgE"></label>
         </div>
       </div>
       <label class="full" id="fDetL">Detalhe<input id="fDet" placeholder="Fornecedor, especificação…"></label>
@@ -347,6 +382,7 @@ const fmtIn=n=>n==null?"":String(n).replace(".",",");
 const totOf=it=>(Number(it.valor)||0)*(it.qtd==null||it.qtd===""?1:Number(it.qtd)||0)+(Number(it.extra)||0);
 const SAL=["Salários elenco","Salários CT"];const ehSal=m=>SAL.includes(m);
 const VIA="Viagens Superliga",PLANO="__plano",CTV="__ct";const VCAT=[["pExtra","Passagens extra"],["pCbv","Passagens CBV"],["traslado","Traslado"],["alimentacao","Alimentação"],["hospedagem","Hospedagem"]];
+const VTXT=[["vRod","rodada"],["vTur","turno"],["vCid","cidade"],["vSit","situacao"],["vAdv","adversario"],["vGin","ginasio"],["vJData","jogoData"],["vJHora","jogoHora"],["vTransp","transporte"],["vPess","pessoas"],["vPExtQ","pExtraQtd"],["vIda","ida"],["vIdaH","idaHora"],["vIdaI","idaInfo"],["vVol","volta"],["vVolH","voltaHora"],["vVolI","voltaInfo"],["vTrN","trNome"],["vTrT","trTel"],["vTrE","trEnd"],["vHoN","hoNome"],["vHoT","hoTel"],["vHoE","hoEnd"],["vAlN","alNome"],["vAlT","alTel"],["vAlE","alEnd"],["vAgN","agNome"],["vAgT","agTel"],["vAgE","agEnd"]];const VDEF={vRod:"1",vTur:"Turno",vCid:"São Paulo",vSit:"Planejada"};
 const vSoma=()=>["vPExt","vPCbv","vTras","vAlim","vHosp"].reduce((a,id)=>a+(parse($(id).value)||0),0);
 const FUNCOES={"Salários elenco":["Levantadora","Ponteira","Central","Oposta","Líbero","Outra"],"Salários CT":["Técnico","Auxiliar técnico","Assistente técnico","Auxiliar de quadra","Fisioterapeuta","Médico","Analista de desempenho","Preparador físico","Outra"]};
 const idadeDe=n=>{if(!n)return null;const d=new Date(n+"T12:00"),h=new Date();let a=h.getFullYear()-d.getFullYear();if(h.getMonth()<d.getMonth()||(h.getMonth()===d.getMonth()&&h.getDate()<d.getDate()))a--;return a>=0?a:null};
@@ -365,6 +401,20 @@ const soDig=v=>String(v??"").replace(/\D/g,"");
 const iniciais=n=>{const w=String(n||"").split(/\s+/).filter(x=>x&&!["de","da","do","das","dos","e"].includes(x.toLowerCase()));return((w[0]||"")[0]||"")+(w.length>1?w[w.length-1][0]:"")};
 function fotoReduzida(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const S=240,c=document.createElement("canvas");c.width=c.height=S;const r=Math.max(S/img.naturalWidth,S/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,S,S);x.drawImage(img,(S-w)/2,h>S?(S-h)*0.2:(S-h)/2,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.8))};img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};img.src=u})}
 const fotoOk=f=>typeof f==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(f);
+function viagensH(its){
+  if(!its.length)return `<div class="empty">Nenhuma viagem cadastrada. Use <b>+ Nova viagem</b> — cada viagem guarda jogo, logística, custos e prestadores.</div>`;
+  const prest=(t,n,tel,e)=>n||tel||e?`<div class="vp"><span>${t}</span><b>${esc(n||"—")}</b>${tel?`<a href="tel:${esc(soDig(tel))}">${esc(tel)}</a>`:""}${e?`<small>${esc(e)}</small>`:""}</div>`:"";
+  const card=i=>{const v=i.via||{},sit=v.situacao||"Planejada";const cs=VCAT.filter(([k])=>Number(v[k]));
+    const pr=[prest("Traslado",v.trNome,v.trTel,v.trEnd),prest("Hotel",v.hoNome,v.hoTel,v.hoEnd),prest("Alimentação",v.alNome,v.alTel,v.alEnd),prest("Agência / aérea",v.agNome,v.agTel,v.agEnd)].join("");
+    const lg=[v.transporte?["Transporte",v.transporte+(v.pessoas?` · ${v.pessoas} pessoas`:"")]:v.pessoas?["Delegação",v.pessoas+" pessoas"]:null,v.ida?["Ida",dBR(v.ida)+(v.idaHora?" "+v.idaHora:"")+(v.idaInfo?" · "+v.idaInfo:"")]:null,v.volta?["Volta",dBR(v.volta)+(v.voltaHora?" "+v.voltaHora:"")+(v.voltaInfo?" · "+v.voltaInfo:"")]:null].filter(Boolean);
+    return `<article class="vc${sel.has(i.id)?" sel":""}${sit==="Cancelada"?" canc":""}">
+      <header class="vc-h"><span class="vc-rod"><small>Rodada</small>${esc(String(v.rodada||"–"))}</span><div class="vc-t"><b>${esc(v.cidade||"")}</b><span>${esc([v.turno,v.adversario?"x "+v.adversario:"",v.ginasio].filter(Boolean).join(" · "))}</span>${v.jogoData?`<span>Jogo ${dBR(v.jogoData)}${v.jogoHora?" às "+esc(v.jogoHora):""}</span>`:""}</div><span class="vc-sit s-${esc(sit.toLowerCase())}">${esc(sit)}</span><input type="checkbox" data-id="${esc(i.id)}" ${sel.has(i.id)?"checked":""} aria-label="Selecionar viagem"></header>
+      <section class="vc-b"><h4>Logística</h4>${lg.length?`<dl class="vc-dl">${lg.map(([k,x])=>`<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>`:`<p class="vc-vaz">Ainda não preenchida</p>`}</section>
+      <section class="vc-b"><h4>Custos</h4>${cs.length?`<dl class="vc-cs">${cs.map(([k,l])=>`<div><dt>${l}${k==="pExtra"&&v.pExtraQtd?` (${v.pExtraQtd} × ${brl(Number(v[k])/v.pExtraQtd)})`:""}</dt><dd class="num">${brl(Number(v[k]))}</dd></div>`).join("")}</dl>`:`<p class="vc-vaz">Ainda sem valores</p>`}<div class="vc-tot"><span>Custo financeiro</span><b class="num">${brl(totOf(i))}</b></div></section>
+      <section class="vc-b"><h4>Prestadores</h4>${pr?`<div class="vc-pr">${pr}</div>`:`<p class="vc-vaz">Nenhum prestador cadastrado</p>`}</section>
+      ${i.obs?`<p class="vc-obs">${esc(i.obs)}</p>`:""}
+      <footer class="pc-act"><button class="btn sm" type="button" data-ed="${esc(i.id)}">Abrir e editar</button><button class="ic" type="button" data-del="${esc(i.id)}" aria-label="Excluir viagem">✕</button></footer></article>`};
+  return ["Turno","Returno"].map(t=>{const l=its.filter(i=>(i.via?.turno||"Turno")===t).sort((a,b)=>(a.via?.rodada||0)-(b.via?.rodada||0));return l.length?`<h3 class="vt">${t} <span>${l.length} viage${l.length===1?"m":"ns"} · ${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></h3><div class="vgrid">${l.map(card).join("")}</div>`:""}).join("")}
 function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT"];
   if(!its.length)return `<div class="empty">Ninguém cadastrado ainda. Use <b>+ Novo subitem</b> ou <b>Importar cadastro</b>.</div>`;
   const l=[...its].sort(el?(a,b)=>(Number(a.camisa)||999)-(Number(b.camisa)||999)||a.subitem.localeCompare(b.subitem):(a,b)=>((F.indexOf(a.funcao)+1||99)-(F.indexOf(b.funcao)+1||99))||(a.funcao||"").localeCompare(b.funcao||"")||a.subitem.localeCompare(b.subitem));
@@ -381,7 +431,7 @@ function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT
     </article>`}).join("")}</div>`}
 function render(){
   items.forEach(i=>{if(i.macro==="Custo de viagens")i.macro=VIA});
-  $("novo").textContent=filtro===CTV||filtro==="Salários CT"?"+ Novo profissional":filtro==="Salários elenco"?"+ Nova atleta":"+ Novo subitem";
+  $("novo").textContent=filtro===CTV||filtro==="Salários CT"?"+ Novo profissional":filtro==="Salários elenco"?"+ Nova atleta":filtro===VIA?"+ Nova viagem":"+ Novo subitem";
   const cont=items.filter(conta);const total=cont.reduce((s,i)=>s+totOf(i),0);
   $("total").textContent=brl(total);$("nItens").textContent=items.length;$("nVal").textContent=items.filter(i=>totOf(i)>0).length;
   const por=MACROS.map(([m,c])=>{const its=items.filter(i=>i.macro===m);return{m,c,n:its.length,v:its.filter(conta).reduce((s,i)=>s+totOf(i),0)}});
@@ -417,8 +467,8 @@ function render(){
     const all=its.length&&its.every(i=>sel.has(i.id));
     html+=`<section class="grp"><h2><label><input type="checkbox" data-gm="${esc(m)}" ${all?"checked":""} aria-label="Selecionar ${esc(m)}">${esc(m)}</label><span class="num">${brl(its.filter(conta).reduce((s,i)=>s+totOf(i),0))}</span></h2>
     ${ehSal(m)?`<div class="salres"><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.valor)||0),0))}</b><span>folha mensal</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+totOf(i),0))}</b><span>custo na temporada</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.clt)||0),0))}</b><span>mensal CLT</span></div><div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.imagem)||0),0))}</b><span>mensal imagem</span></div><div><b class="num">${its.length}</b><span>${m==="Salários elenco"?"atletas":"profissionais"}</span></div></div>`:""}
-    ${m===VIA&&its.length?`<div class="salres">${VCAT.map(([k,l])=>`<div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.via?.[k])||0),0))}</b><span>${l}</span></div>`).join("")}<div><b class="num">${its.length}</b><span>viage${its.length===1?"m":"ns"}</span></div></div>`:""}
-    ${ehSal(m)?pessoasH(its,m):`<div class="row hd"><span></span><span>${ehSal(m)?"Nome · função":"Subitem"}</span><span class="r">${ehSal(m)?"Meses":"Qtd"}</span><span class="r">${ehSal(m)?"Custo mensal":"Valor unit."}</span><span class="r">${ehSal(m)?"Temporada":"Custo"}</span><span></span></div>
+    ${m===VIA&&its.length?`<div class="salres">${VCAT.map(([k,l])=>`<div><b class="num">${brl(its.reduce((a,i)=>a+(Number(i.via?.[k])||0),0))}</b><span>${l}${k==="pExtra"?` · ${its.reduce((a,i)=>a+(Number(i.via?.pExtraQtd)||0),0)} passagens`:""}</span></div>`).join("")}<div><b class="num">${its.length}</b><span>viage${its.length===1?"m":"ns"}</span></div></div>`:""}
+    ${m===VIA?viagensH(its):ehSal(m)?pessoasH(its,m):`<div class="row hd"><span></span><span>${ehSal(m)?"Nome · função":"Subitem"}</span><span class="r">${ehSal(m)?"Meses":"Qtd"}</span><span class="r">${ehSal(m)?"Custo mensal":"Valor unit."}</span><span class="r">${ehSal(m)?"Temporada":"Custo"}</span><span></span></div>
     <div class="rows">${its.length?(its.some(i=>i.cenario)?[["",null]].concat(CEN.map(c=>[c,c])).map(([lab,c])=>{const l=its.filter(i=>(i.cenario||null)===c);if(!l.length)return"";const on=!c||c===ativo;return (c?`<div class="sub${on?"":" off"}"><span>Cenário ${esc(c)} · ${on?"no total":"fora do total"}</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`:`<div class="sub"><span>Custos fixos · independem do ginásio</span><span class="num">${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></div>`)+l.map(rowH).join("")}).join(""):its.map(rowH).join("")):`<div class="empty">Nenhum subitem nesta macro ainda.</div>`}</div>`}</section>`;
   }
   $("lista").innerHTML=html||`<div class="empty">Nenhum subitem encontrado.</div>`;
@@ -452,10 +502,9 @@ function abrir(it){editId=it?it.id:null;$("dlgT").textContent=it?"Editar subitem
   fotoAtual=fotoOk(it?.foto)?it.foto:"";mostraFoto();
   $("sApe").value=it?.apelido||"";$("sAlt").value=it?.altura||"";$("sPeso").value=it?.peso||"";$("sRg").value=it?.rg||"";$("sOrg").value=it?.orgaoRg||"";
   $("sPlano").value=it?.plano||"";$("sCart").value=it?.carteira||"";$("sCartVal").value=it?.carteiraVal||"";
-  const vv=it?.via||{};$("vRod").value=vv.rodada||"1";$("vTur").value=vv.turno||"Turno";$("vCid").value=vv.cidade||"São Paulo";$("vIda").value=vv.ida||"";$("vVol").value=vv.volta||"";
+  const vv=it?.via||{};VTXT.forEach(([id,k])=>$(id).value=vv[k]!=null&&vv[k]!==""?String(vv[k]):(VDEF[id]||""));
   [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>$(id).value=fmtIn(vv[k]));
-  [["vTrN","trNome"],["vTrT","trTel"],["vTrE","trEnd"],["vHoN","hoNome"],["vHoT","hoTel"],["vHoE","hoEnd"]].forEach(([id,k])=>$(id).value=vv[k]||"");
-  cenVis();delete $("sFun").dataset.v;prev();if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
+  cenVis();delete $("sFun").dataset.v;prev();if($("fMacro").value===VIA)$("dlgT").textContent=it?"Viagem: "+it.subitem:"Nova viagem";else if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
 function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;
   if(sl){const el=m==="Salários elenco";$("sFunT").textContent=el?"Posição":"Função";$("sCamL").hidden=!el;document.querySelectorAll(".soEl").forEach(x=>x.hidden=!el);const cur=$("sFun").dataset.v||$("sFun").value;$("sFun").innerHTML=`<option value="">— a definir —</option>`+FUNCOES[m].map(f=>`<option>${esc(f)}</option>`).join("");if(!cur||FUNCOES[m].includes(cur))$("sFun").value=cur||"";else if(cur&&cur!=="Outra"){$("sFun").value="Outra";$("sFunO").value=cur}funVis()}prev()}
 $("fMacro").addEventListener("change",cenVis);
@@ -478,9 +527,8 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();
   else{d.sal=false;d.extra=0}
   if(d.sal){d.foto=fotoAtual||"";const el=d.macro==="Salários elenco";d.apelido=el?$("sApe").value.trim():"";d.altura=el?$("sAlt").value.trim():"";d.peso=el?$("sPeso").value.trim():"";d.rg=$("sRg").value.trim();d.orgaoRg=$("sOrg").value.trim();
     const old0=editId&&items.find(i=>i.id===editId);if(old0)["plano","carteira","carteiraVal"].forEach(k=>{if(old0[k]!=null&&d[k]===undefined)d[k]=old0[k]});d.plano=$("sPlano").value.trim();d.carteira=$("sCart").value.trim();d.carteiraVal=$("sCartVal").value||null}
-  if(d.macro===VIA){const v={rodada:Number($("vRod").value),turno:$("vTur").value,cidade:$("vCid").value,ida:$("vIda").value||null,volta:$("vVol").value||null};
+  if(d.macro===VIA){const v={};VTXT.forEach(([id,k])=>v[k]=$(id).value.trim());v.rodada=Number(v.rodada);v.pessoas=v.pessoas?Number(soDig(v.pessoas)):"";v.pExtraQtd=v.pExtraQtd?Number(soDig(v.pExtraQtd)):"";
     [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>v[k]=parse($(id).value)||0);
-    [["vTrN","trNome"],["vTrT","trTel"],["vTrE","trEnd"],["vHoN","hoNome"],["vHoT","hoTel"],["vHoE","hoEnd"]].forEach(([id,k])=>v[k]=$(id).value.trim());
     d.via=v;d.qtd=1;d.valor=VCAT.reduce((a,[k])=>a+v[k],0);d.detalhe="";if(!d.subitem)d.subitem=`Rodada ${v.rodada} · ${v.turno} · ${v.cidade}`}
   if(!canW){toast("Seu acesso é só de leitura");return}
   if(!d.subitem)return;
@@ -524,8 +572,8 @@ $("exp").onclick=async()=>{
     ws3["!cols"]=[{wch:16},{wch:28},{wch:15},{wch:20},{wch:7},{wch:11},{wch:6},{wch:26},{wch:16},{wch:11},{wch:11},{wch:7},{wch:14},{wch:14},{wch:14},{wch:16},{wch:16},{wch:20},{wch:12},{wch:16},{wch:18},{wch:14},{wch:8},{wch:8}];
     XLSX.utils.book_append_sheet(wb,ws3,"Salários")}
   const sv=s.filter(i=>i.via);
-  if(sv.length){const a4=[["Rodada","Turno","Cidade","Ida","Volta","Passagens extra","Passagens CBV","Traslado","Alimentação","Hospedagem","Custo financeiro","Traslado: empresa","Traslado: telefone","Traslado: endereço","Hotel","Hotel: telefone","Hotel: endereço"]];
-    sv.forEach(i=>{const v=i.via;a4.push([v.rodada,v.turno,v.cidade,dBR(v.ida),dBR(v.volta),v.pExtra||0,v.pCbv||0,v.traslado||0,v.alimentacao||0,v.hospedagem||0,null,v.trNome||"",v.trTel||"",v.trEnd||"",v.hoNome||"",v.hoTel||"",v.hoEnd||""])});
+  if(sv.length){const a4=[["Rodada","Turno","Cidade","Ida","Volta","Passagens extra (valor total)","Passagens CBV","Traslado","Alimentação","Hospedagem","Custo financeiro","Traslado: empresa","Traslado: telefone","Traslado: endereço","Hotel","Hotel: telefone","Hotel: endereço","Situação","Adversário","Ginásio","Data do jogo","Horário do jogo","Transporte","Pessoas","Saída ida","Ida: info","Horário volta","Volta: info","Restaurante","Restaurante: telefone","Restaurante: endereço","Agência / aérea","Agência: telefone","Agência: contato","Passagens extra (quantidade)"]];
+    sv.forEach(i=>{const v=i.via;a4.push([v.rodada,v.turno,v.cidade,dBR(v.ida),dBR(v.volta),v.pExtra||0,v.pCbv||0,v.traslado||0,v.alimentacao||0,v.hospedagem||0,null,v.trNome||"",v.trTel||"",v.trEnd||"",v.hoNome||"",v.hoTel||"",v.hoEnd||"",v.situacao||"",v.adversario||"",v.ginasio||"",dBR(v.jogoData),v.jogoHora||"",v.transporte||"",v.pessoas||"",v.idaHora||"",v.idaInfo||"",v.voltaHora||"",v.voltaInfo||"",v.alNome||"",v.alTel||"",v.alEnd||"",v.agNome||"",v.agTel||"",v.agEnd||"",v.pExtraQtd||""])});
     const ws4=XLSX.utils.aoa_to_sheet(a4);for(let r=2;r<=a4.length;r++){["F","G","H","I","J"].forEach(c=>{if(ws4[c+r])ws4[c+r].z=cur});ws4["K"+r]={t:"n",f:`SUM(F${r}:J${r})`,v:0,z:cur}}
     ws4["!cols"]=[{wch:7},{wch:9},{wch:15},{wch:11},{wch:11},{wch:14},{wch:14},{wch:12},{wch:13},{wch:13},{wch:15},{wch:22},{wch:15},{wch:28},{wch:22},{wch:15},{wch:28}];
     XLSX.utils.book_append_sheet(wb,ws4,"Viagens")}
