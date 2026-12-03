@@ -406,8 +406,23 @@ let names={},me=null,usr=null,canW=true,items=[],db=null,col=null,filtro=null,se
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2600)}
 
 const soDig=v=>String(v??"").replace(/\D/g,"");
+const normN=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const FOTOS_PADRAO={"aline segato maestri":"fotos/aline-segato-maestri.jpg"};
 const iniciais=n=>{const w=String(n||"").split(/\s+/).filter(x=>x&&!["de","da","do","das","dos","e"].includes(x.toLowerCase()));return((w[0]||"")[0]||"")+(w.length>1?w[w.length-1][0]:"")};
-function fotoReduzida(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const S=240,c=document.createElement("canvas");c.width=c.height=S;const r=Math.max(S/img.naturalWidth,S/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,S,S);x.drawImage(img,(S-w)/2,h>S?(S-h)*0.2:(S-h)/2,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.8))};img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};img.src=u})}
+function recorteRetrato(img){const W=img.naturalWidth,H=img.naturalHeight;
+  if(H/W<1.2)return null;
+  const sw=80,sh=Math.round(H/W*80),c=document.createElement("canvas");c.width=sw;c.height=sh;const x=c.getContext("2d");x.drawImage(img,0,0,sw,sh);
+  let d;try{d=x.getImageData(0,0,sw,sh).data}catch{return null}
+  const px=(a,b)=>{const k=(b*sw+a)*4;return[d[k],d[k+1],d[k+2]]},bg=[px(1,1),px(sw-2,1),px(1,sh-2),px(sw-2,sh-2)];
+  const fundo=bg.reduce((a,v)=>a.map((t,n)=>t+v[n]/4),[0,0,0]);const dif=v=>Math.abs(v[0]-fundo[0])+Math.abs(v[1]-fundo[1])+Math.abs(v[2]-fundo[2]);
+  if(bg.some(v=>dif(v)>60))return null;
+  let t=-1,b=-1;const linha=[];for(let y=0;y<sh;y++){let n=0,sx=0;for(let a=0;a<sw;a++)if(dif(px(a,y))>80){n++;sx+=a}linha.push(n?sx/n:null);if(n>1){if(t<0)t=y;b=y}}
+  if(t<0||b-t<sh*0.5)return null;
+  const bh=(b-t)*H/sh,top=t*H/sh,cab=linha.slice(t,t+Math.max(2,Math.round((b-t)*0.12))).filter(v=>v!=null);const cx=(cab.length?cab.reduce((a,v)=>a+v,0)/cab.length:sw/2)*W/sw;
+  const lado=Math.min(W,bh*0.36),y0=Math.max(0,top-bh*0.05),x0=Math.min(Math.max(0,cx-lado/2),W-lado);return[x0,y0,lado,lado]}
+function fotoReduzida(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const S=240,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,S,S);
+  const r0=recorteRetrato(img);if(r0)x.drawImage(img,r0[0],r0[1],r0[2],r0[3],0,0,S,S);else{const r=Math.max(S/img.naturalWidth,S/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;x.drawImage(img,(S-w)/2,h>S?(S-h)*0.2:(S-h)/2,w,h)}
+  URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.82))};img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};img.src=u})}
 const fotoOk=f=>typeof f==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(f);
 function viagensH(its){
   if(!its.length)return `<div class="empty">Nenhuma viagem cadastrada. Use <b>+ Nova viagem</b> — cada viagem guarda jogo, logística, custos e prestadores.</div>`;
@@ -429,8 +444,9 @@ function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT
   const l=[...its].sort(el?(a,b)=>(Number(a.camisa)||999)-(Number(b.camisa)||999)||a.subitem.localeCompare(b.subitem):(a,b)=>((F.indexOf(a.funcao)+1||99)-(F.indexOf(b.funcao)+1||99))||(a.funcao||"").localeCompare(b.funcao||"")||a.subitem.localeCompare(b.subitem));
   return `<div class="pgrid${el?"":" ct"}">${l.map(i=>{const id=idadeDe(i.nascimento),mm=Number(i.valor)||0;
     const dados=[i.nascimento?["Nascimento",dBR(i.nascimento)+(id!=null?` (${id} anos)`:"")]:null,el&&i.altura?["Altura",i.altura]:null,el&&i.peso?["Peso",i.peso]:null,i.inicio&&i.fim?["Contrato",dBR(i.inicio)+" a "+dBR(i.fim)]:null].filter(Boolean);
+    const fp=fotoOk(i.foto)?i.foto:(FOTOS_PADRAO[normN(i.subitem)]||"");
     return `<article class="pc${sel.has(i.id)?" sel":""}">
-      <div class="pc-top"><button type="button" class="pc-av" data-foto="${esc(i.id)}" title="${fotoOk(i.foto)?"Trocar foto":"Adicionar foto"}" aria-label="${fotoOk(i.foto)?"Trocar":"Adicionar"} foto de ${esc(i.subitem)}">${fotoOk(i.foto)?`<img src="${i.foto}" alt="">${el&&i.camisa?`<b class="pc-tag">${esc(i.camisa)}</b>`:""}`:el?`<span class="pc-num">${esc(i.camisa||"–")}</span>`:`<span class="pc-ini">${esc(iniciais(i.subitem).toUpperCase())}</span>`}<i class="pc-cam" aria-hidden="true">📷</i></button>
+      <div class="pc-top"><button type="button" class="pc-av" data-foto="${esc(i.id)}" title="${fp?"Trocar foto":"Adicionar foto"}" aria-label="${fp?"Trocar":"Adicionar"} foto de ${esc(i.subitem)}">${fp?`<img src="${esc(fp)}" alt="">${el&&i.camisa?`<b class="pc-tag">${esc(i.camisa)}</b>`:""}`:el?`<span class="pc-num">${esc(i.camisa||"–")}</span>`:`<span class="pc-ini">${esc(iniciais(i.subitem).toUpperCase())}</span>`}<i class="pc-cam" aria-hidden="true">📷</i></button>
         <div class="pc-id"><b>${esc(el&&i.apelido?i.apelido:i.subitem)}</b>${el&&i.apelido?`<small>${esc(i.subitem)}</small>`:""}<span class="pc-fun${i.funcao?"":" vaz"}">${esc(i.funcao||(el?"Posição a definir":"Função a definir"))}</span></div>
         <input type="checkbox" data-id="${esc(i.id)}" ${sel.has(i.id)?"checked":""} aria-label="Selecionar ${esc(i.subitem)}"></div>
       ${dados.length?`<dl class="pc-dados">${dados.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
@@ -509,7 +525,7 @@ function abrir(it){editId=it?it.id:null;$("dlgT").textContent=it?"Editar subitem
   $("fMacro").value=it?it.macro:(filtro===CTV?"Salários CT":filtro===PLANO?"Salários elenco":filtro||MACROS[0][0]);$("fCen").value=it?.cenario||"";cenVis();$("fSub").value=it?.subitem||"";$("fDet").value=it?.detalhe||"";
   $("fQtd").value=fmtIn(it?.qtd);$("fVal").value=fmtIn(it?.valor);$("fObs").value=it?.obs||"";
   $("sFun").dataset.v=it?.funcao||"";$("sFunO").value="";$("sCpf").value=fmtCpf(it?.cpf);$("sCam").value=it?.camisa||"";$("sNasc").value=it?.nascimento||"";$("sIdade").value=idadeDe(it?.nascimento)!=null?idadeDe(it?.nascimento)+" anos":"";$("sMail").value=it?.email||"";$("sTel").value=it?.telefone||"";$("sIni").value=it?.inicio||"";$("sFim").value=it?.fim||"";$("sMes").value=it?.sal?fmtIn(it?.qtd):"";$("sClt").value=fmtIn(it?.clt);$("sImg").value=fmtIn(it?.imagem);
-  fotoAtual=fotoOk(it?.foto)?it.foto:"";mostraFoto();
+  fotoAtual=fotoOk(it?.foto)?it.foto:"";mostraFoto();if(!fotoAtual&&it&&FOTOS_PADRAO[normN(it.subitem)])$("sFotoV").innerHTML=`<img src="${FOTOS_PADRAO[normN(it.subitem)]}" alt="Foto">`;
   $("sApe").value=it?.apelido||"";$("sAlt").value=it?.altura||"";$("sPeso").value=it?.peso||"";$("sRg").value=it?.rg||"";$("sOrg").value=it?.orgaoRg||"";
   $("sPlano").value=it?.plano||"";$("sCart").value=it?.carteira||"";$("sCartVal").value=it?.carteiraVal||"";
   const vv=it?.via||{};VTXT.forEach(([id,k])=>$(id).value=vv[k]!=null&&vv[k]!==""?String(vv[k]):(VDEF[id]||""));
@@ -604,7 +620,6 @@ async function equipe(){const sb=window.__sb;if(!sb)return;$("ulist").innerHTML=
   if(error){$("ulist").innerHTML='<p class="ajuda">Não foi possível carregar a equipe.</p>';return}
   $("ulist").innerHTML=data.map(p=>`<div class="urow"><div><b>${esc(p.nome||"Sem nome")}</b><small>${esc(p.email||"")}</small></div><select data-u="${esc(p.id)}" ${p.id===me?"disabled":""} aria-label="Acesso de ${esc(p.nome||p.email||"")}">${Object.entries(PAPEIS).map(([k,v])=>`<option value="${k}" ${p.papel===k?"selected":""}>${v}</option>`).join("")}</select></div>`).join("")||'<p class="ajuda">Ninguém criou conta ainda.</p>'}
 $("ulist").addEventListener("change",async e=>{const t=e.target;if(!t.dataset.u)return;const {error}=await window.__sb.from("perfis").update({papel:t.value}).eq("id",t.dataset.u);toast(error?"Não foi possível salvar":"Acesso atualizado")});
-const normN=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 const titulo=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ").split(" ").map((w,i)=>i>0&&["de","da","do","das","dos","e"].includes(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
 const frase=v=>{const t=String(v||"").trim().toLowerCase().replace(/\s+/g," ");return t.charAt(0).toUpperCase()+t.slice(1)};
 const MAPF={"TÉCNICO":"Técnico","AUXILIAR TÉCNICO":"Auxiliar técnico","ASSISTENTE TÉCNICO":"Assistente técnico","AUXILIAR DE QUADRA":"Auxiliar de quadra","FISIOTERAPEUTA":"Fisioterapeuta","MÉDICO":"Médico","ANALISTA DE DESEMPENHO":"Analista de desempenho","PREPARADOR FÍSICO":"Preparador físico"};
