@@ -82,6 +82,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .pc-id{flex:1;display:grid;gap:1px}.pc-id b{font:500 17px/1.25 Jost,sans-serif}.pc-id small{color:var(--mute);font-size:12.5px;line-height:1.3}
 .pc-fun{justify-self:start;margin-top:5px;font-size:12px;line-height:1.3;padding:3px 9px;border-radius:999px;background:var(--grs);color:var(--gr)}.ct .pc-fun{background:var(--vds);color:var(--vd)}.pc-fun.vaz{background:transparent;border:1px dashed var(--line);color:var(--mute)}
 .pc-dados{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0}.pc-dados div{display:grid}.pc-dados dt{font-size:11.5px;color:var(--mute)}.pc-dados dd{margin:0;font-size:14px}
+.pc-doc{padding-top:8px;border-top:1px solid var(--line)}
 .pc-ct{display:grid;gap:1px;font-size:13px}.pc-ct a{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc-ct a:hover{color:var(--gr);text-decoration:underline}
 .pc-val{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px}.pc-val div{display:grid;gap:1px}.pc-val span{font-size:11.5px;color:var(--mute)}.pc-val b{font-size:16px;font-weight:600}.pc-val small{font-size:11.5px;color:var(--mute)}
 .pc-val.vazio{grid-template-columns:1fr;background:transparent;border:1px dashed var(--line)}.pc-val.vazio span{font-size:13px}
@@ -427,12 +428,13 @@ function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT
   if(!its.length)return `<div class="empty">Ninguém cadastrado ainda. Use <b>+ Novo subitem</b> ou <b>Importar cadastro</b>.</div>`;
   const l=[...its].sort(el?(a,b)=>(Number(a.camisa)||999)-(Number(b.camisa)||999)||a.subitem.localeCompare(b.subitem):(a,b)=>((F.indexOf(a.funcao)+1||99)-(F.indexOf(b.funcao)+1||99))||(a.funcao||"").localeCompare(b.funcao||"")||a.subitem.localeCompare(b.subitem));
   return `<div class="pgrid${el?"":" ct"}">${l.map(i=>{const id=idadeDe(i.nascimento),mm=Number(i.valor)||0;
-    const dados=[id!=null?["Idade",id+" anos"]:null,el&&i.altura?["Altura",i.altura]:null,el&&i.peso?["Peso",i.peso]:null,i.inicio&&i.fim?["Contrato",dBR(i.inicio)+" a "+dBR(i.fim)]:null].filter(Boolean);
+    const dados=[i.nascimento?["Nascimento",dBR(i.nascimento)+(id!=null?` (${id} anos)`:"")]:null,el&&i.altura?["Altura",i.altura]:null,el&&i.peso?["Peso",i.peso]:null,i.inicio&&i.fim?["Contrato",dBR(i.inicio)+" a "+dBR(i.fim)]:null].filter(Boolean);
     return `<article class="pc${sel.has(i.id)?" sel":""}">
       <div class="pc-top"><button type="button" class="pc-av" data-foto="${esc(i.id)}" title="${fotoOk(i.foto)?"Trocar foto":"Adicionar foto"}" aria-label="${fotoOk(i.foto)?"Trocar":"Adicionar"} foto de ${esc(i.subitem)}">${fotoOk(i.foto)?`<img src="${i.foto}" alt="">${el&&i.camisa?`<b class="pc-tag">${esc(i.camisa)}</b>`:""}`:el?`<span class="pc-num">${esc(i.camisa||"–")}</span>`:`<span class="pc-ini">${esc(iniciais(i.subitem).toUpperCase())}</span>`}<i class="pc-cam" aria-hidden="true">📷</i></button>
         <div class="pc-id"><b>${esc(el&&i.apelido?i.apelido:i.subitem)}</b>${el&&i.apelido?`<small>${esc(i.subitem)}</small>`:""}<span class="pc-fun${i.funcao?"":" vaz"}">${esc(i.funcao||(el?"Posição a definir":"Função a definir"))}</span></div>
         <input type="checkbox" data-id="${esc(i.id)}" ${sel.has(i.id)?"checked":""} aria-label="Selecionar ${esc(i.subitem)}"></div>
       ${dados.length?`<dl class="pc-dados">${dados.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
+      ${i.cpf||i.rg?`<dl class="pc-dados pc-doc">${i.cpf?`<div><dt>CPF</dt><dd>${esc(i.cpf)}</dd></div>`:""}${i.rg?`<div><dt>RG / documento</dt><dd>${esc(i.rg)}${i.orgaoRg?` · ${esc(i.orgaoRg)}`:""}</dd></div>`:""}</dl>`:""}
       ${i.telefone||i.email?`<div class="pc-ct">${i.telefone?`<a href="tel:${esc(soDig(i.telefone))}">${esc(i.telefone)}</a>`:""}${i.email?`<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`:""}</div>`:""}
       <div class="pc-val${mm?"":" vazio"}">${mm?`<div><span>Mensal</span><b class="num">${brl(mm)}</b><small>CLT ${brl(Number(i.clt)||0)} · imagem ${brl(Number(i.imagem)||0)}</small></div><div><span>Temporada${Number(i.qtd)?` · ${esc(fmtIn(i.qtd))} meses`:""}</span><b class="num">${brl(totOf(i))}</b></div>`:`<span>Valores ainda não lançados</span>`}</div>
       <div class="pc-act"><button class="btn sm" type="button" data-ed="${esc(i.id)}">Editar</button><button class="ic" type="button" data-del="${esc(i.id)}" aria-label="Excluir ${esc(i.subitem)}">✕</button></div>
