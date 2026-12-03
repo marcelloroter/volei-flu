@@ -5,4 +5,4 @@ window.APP_CONFIG = {
   supabaseAnonKey: "sb_publishable_V3NE8TPRUKUwrlD-OMvGvg_1jedufrf",
   bucket: "midias"
 };
-window.VERSAO_APP = "1.2";
+window.VERSAO_APP = "1.3";
