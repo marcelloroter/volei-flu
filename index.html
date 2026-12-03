@@ -61,6 +61,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,box-shadow .15s}
 .pc:hover{border-color:color-mix(in srgb,var(--gr) 35%,var(--line))}.pc.sel{border-color:var(--vd);box-shadow:0 0 0 2px var(--vds)}
 .pc-top{display:flex;gap:12px;align-items:flex-start}.pc-top input{margin-top:4px;width:18px;height:18px;accent-color:var(--vd)}
+.pc-av{flex:none;position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:14px;width:60px;height:60px}.pc-av img{width:60px;height:60px;border-radius:14px;object-fit:cover;display:block;border:1px solid var(--line)}.ct .pc-av img{border-radius:50%}.pc-av .pc-num,.pc-av .pc-ini{width:60px;height:60px}.pc-tag{position:absolute;left:-6px;bottom:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:8px;background:var(--gr);color:#fff;font:600 13px/24px Jost,sans-serif;text-align:center;border:2px solid var(--card)}.pc-cam{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-style:normal;opacity:0;transition:opacity .15s}.pc-av:hover .pc-cam,.pc-av:focus-visible .pc-cam{opacity:1}@media (hover:none){.pc-cam{opacity:.9}}
+.fotoL{display:flex;gap:14px;align-items:center}.fotoV{flex:none;width:84px;height:84px;border-radius:16px;overflow:hidden;background:var(--card);border:1px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute)}.fotoV img{width:100%;height:100%;object-fit:cover}.fotoB{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fotoB small{flex-basis:100%;color:var(--mute);font-size:12px}.fotoB label.btn{display:inline-flex;align-items:center;color:var(--ink);font-size:13.5px;cursor:pointer}
 .pc-num{flex:none;width:48px;height:48px;border-radius:12px;background:var(--gr);color:#fff;display:grid;place-items:center;font:600 23px/1 Jost,sans-serif}
 .pc-ini{flex:none;width:48px;height:48px;border-radius:50%;background:var(--vds);color:var(--vd);display:grid;place-items:center;font:600 16px/1 Jost,sans-serif}
 .pc-id{flex:1;display:grid;gap:1px}.pc-id b{font:500 17px/1.25 Jost,sans-serif}.pc-id small{color:var(--mute);font-size:12.5px;line-height:1.3}
@@ -227,7 +229,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 <div class="scrim" id="scrim"></div>
 <div class="content">
 <header class="board">
-  <div class="acts"><button class="btn" id="bImp" type="button" hidden title="Importar a planilha de cadastro (atletas e comissão técnica)">Importar cadastro</button><input type="file" id="fImp" accept=".xlsx,.xls,.csv" hidden><button class="btn" id="bEquipe" type="button" hidden>Equipe</button><button class="btn" id="bSair" type="button">Sair</button></div>
+  <div class="acts"><button class="btn" id="bImp" type="button" hidden title="Importar a planilha de cadastro (atletas e comissão técnica)">Importar cadastro</button><input type="file" id="fImp" accept=".xlsx,.xls,.csv" hidden><input type="file" id="fFoto" accept="image/*" hidden><button class="btn" id="bEquipe" type="button" hidden>Equipe</button><button class="btn" id="bSair" type="button">Sair</button></div>
   <button class="menu" id="menu" aria-label="Abrir tópicos" aria-controls="sb">☰ Tópicos</button>
   <h1><b>Vôlei Feminino Fluminense</b> · Custos da temporada 2027/28</h1>
   <div class="score">
@@ -267,6 +269,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
       <div class="full sal" id="salBox" hidden>
         <div class="f">
           <p class="full vsec">Identificação</p>
+          <div class="full fotoL"><span class="fotoV" id="sFotoV"></span><div class="fotoB"><label class="btn sm">Escolher foto<input type="file" id="sFotoF" accept="image/*" hidden></label><button type="button" class="btn sm" id="sFotoX" hidden>Remover</button><small>A foto é reduzida e recortada automaticamente.</small></div></div>
           <label id="sFunL"><span id="sFunT">Posição</span><select id="sFun"></select></label>
           <label id="sFunOL" hidden>Qual?<input id="sFunO"></label>
           <label id="sCamL">Número da camisa<input id="sCam" inputmode="numeric" maxlength="3"></label>
@@ -360,13 +363,15 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");cle
 
 const soDig=v=>String(v??"").replace(/\D/g,"");
 const iniciais=n=>{const w=String(n||"").split(/\s+/).filter(x=>x&&!["de","da","do","das","dos","e"].includes(x.toLowerCase()));return((w[0]||"")[0]||"")+(w.length>1?w[w.length-1][0]:"")};
+function fotoReduzida(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const S=240,c=document.createElement("canvas");c.width=c.height=S;const r=Math.max(S/img.naturalWidth,S/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,S,S);x.drawImage(img,(S-w)/2,h>S?(S-h)*0.2:(S-h)/2,w,h);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.8))};img.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};img.src=u})}
+const fotoOk=f=>typeof f==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(f);
 function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT"];
   if(!its.length)return `<div class="empty">Ninguém cadastrado ainda. Use <b>+ Novo subitem</b> ou <b>Importar cadastro</b>.</div>`;
   const l=[...its].sort(el?(a,b)=>(Number(a.camisa)||999)-(Number(b.camisa)||999)||a.subitem.localeCompare(b.subitem):(a,b)=>((F.indexOf(a.funcao)+1||99)-(F.indexOf(b.funcao)+1||99))||(a.funcao||"").localeCompare(b.funcao||"")||a.subitem.localeCompare(b.subitem));
   return `<div class="pgrid${el?"":" ct"}">${l.map(i=>{const id=idadeDe(i.nascimento),mm=Number(i.valor)||0;
     const dados=[id!=null?["Idade",id+" anos"]:null,el&&i.altura?["Altura",i.altura]:null,el&&i.peso?["Peso",i.peso]:null,i.inicio&&i.fim?["Contrato",dBR(i.inicio)+" a "+dBR(i.fim)]:null].filter(Boolean);
     return `<article class="pc${sel.has(i.id)?" sel":""}">
-      <div class="pc-top">${el?`<span class="pc-num">${esc(i.camisa||"–")}</span>`:`<span class="pc-ini" aria-hidden="true">${esc(iniciais(i.subitem).toUpperCase())}</span>`}
+      <div class="pc-top"><button type="button" class="pc-av" data-foto="${esc(i.id)}" title="${fotoOk(i.foto)?"Trocar foto":"Adicionar foto"}" aria-label="${fotoOk(i.foto)?"Trocar":"Adicionar"} foto de ${esc(i.subitem)}">${fotoOk(i.foto)?`<img src="${i.foto}" alt="">${el&&i.camisa?`<b class="pc-tag">${esc(i.camisa)}</b>`:""}`:el?`<span class="pc-num">${esc(i.camisa||"–")}</span>`:`<span class="pc-ini">${esc(iniciais(i.subitem).toUpperCase())}</span>`}<i class="pc-cam" aria-hidden="true">📷</i></button>
         <div class="pc-id"><b>${esc(el&&i.apelido?i.apelido:i.subitem)}</b>${el&&i.apelido?`<small>${esc(i.subitem)}</small>`:""}<span class="pc-fun${i.funcao?"":" vaz"}">${esc(i.funcao||(el?"Posição a definir":"Função a definir"))}</span></div>
         <input type="checkbox" data-id="${esc(i.id)}" ${sel.has(i.id)?"checked":""} aria-label="Selecionar ${esc(i.subitem)}"></div>
       ${dados.length?`<dl class="pc-dados">${dados.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
@@ -444,6 +449,7 @@ function abrir(it){editId=it?it.id:null;$("dlgT").textContent=it?"Editar subitem
   $("fMacro").value=it?it.macro:(filtro===CTV?"Salários CT":filtro===PLANO?"Salários elenco":filtro||MACROS[0][0]);$("fCen").value=it?.cenario||"";cenVis();$("fSub").value=it?.subitem||"";$("fDet").value=it?.detalhe||"";
   $("fQtd").value=fmtIn(it?.qtd);$("fVal").value=fmtIn(it?.valor);$("fObs").value=it?.obs||"";
   $("sFun").dataset.v=it?.funcao||"";$("sFunO").value="";$("sCpf").value=fmtCpf(it?.cpf);$("sCam").value=it?.camisa||"";$("sNasc").value=it?.nascimento||"";$("sIdade").value=idadeDe(it?.nascimento)!=null?idadeDe(it?.nascimento)+" anos":"";$("sMail").value=it?.email||"";$("sTel").value=it?.telefone||"";$("sIni").value=it?.inicio||"";$("sFim").value=it?.fim||"";$("sMes").value=it?.sal?fmtIn(it?.qtd):"";$("sClt").value=fmtIn(it?.clt);$("sImg").value=fmtIn(it?.imagem);
+  fotoAtual=fotoOk(it?.foto)?it.foto:"";mostraFoto();
   $("sApe").value=it?.apelido||"";$("sAlt").value=it?.altura||"";$("sPeso").value=it?.peso||"";$("sRg").value=it?.rg||"";$("sOrg").value=it?.orgaoRg||"";
   $("sPlano").value=it?.plano||"";$("sCart").value=it?.carteira||"";$("sCartVal").value=it?.carteiraVal||"";
   const vv=it?.via||{};$("vRod").value=vv.rodada||"1";$("vTur").value=vv.turno||"Turno";$("vCid").value=vv.cidade||"São Paulo";$("vIda").value=vv.ida||"";$("vVol").value=vv.volta||"";
@@ -470,7 +476,7 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();
   const d={macro:$("fMacro").value,subitem:$("fSub").value.trim(),detalhe:$("fDet").value.trim(),qtd:parse($("fQtd").value),valor:parse($("fVal").value)??0,obs:$("fObs").value.trim(),cenario:$("fMacro").value===PJ&&$("fCen").value?$("fCen").value:null,atualizado:new Date().toISOString()};
   if(ehSal(d.macro)){d.sal=true;d.funcao=$("sFun").value==="Outra"?($("sFunO").value.trim()||"Outra"):$("sFun").value;d.cpf=$("sCpf").value.trim();d.camisa=d.macro==="Salários elenco"?$("sCam").value.trim():"";d.nascimento=$("sNasc").value||null;d.email=$("sMail").value.trim();d.telefone=$("sTel").value.trim();d.inicio=$("sIni").value||null;d.fim=$("sFim").value||null;d.qtd=parse($("sMes").value)??0;d.clt=parse($("sClt").value)||0;d.imagem=parse($("sImg").value)||0;d.valor=d.clt+d.imagem;d.extra=0;d.detalhe=""}
   else{d.sal=false;d.extra=0}
-  if(d.sal){const el=d.macro==="Salários elenco";d.apelido=el?$("sApe").value.trim():"";d.altura=el?$("sAlt").value.trim():"";d.peso=el?$("sPeso").value.trim():"";d.rg=$("sRg").value.trim();d.orgaoRg=$("sOrg").value.trim();
+  if(d.sal){d.foto=fotoAtual||"";const el=d.macro==="Salários elenco";d.apelido=el?$("sApe").value.trim():"";d.altura=el?$("sAlt").value.trim():"";d.peso=el?$("sPeso").value.trim():"";d.rg=$("sRg").value.trim();d.orgaoRg=$("sOrg").value.trim();
     const old0=editId&&items.find(i=>i.id===editId);if(old0)["plano","carteira","carteiraVal"].forEach(k=>{if(old0[k]!=null&&d[k]===undefined)d[k]=old0[k]});d.plano=$("sPlano").value.trim();d.carteira=$("sCart").value.trim();d.carteiraVal=$("sCartVal").value||null}
   if(d.macro===VIA){const v={rodada:Number($("vRod").value),turno:$("vTur").value,cidade:$("vCid").value,ida:$("vIda").value||null,volta:$("vVol").value||null};
     [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>v[k]=parse($(id).value)||0);
@@ -570,6 +576,16 @@ async function importarCadastro(file){
     try{if(local||!col){const id=old?.id||("l"+Date.now()+n);items=items.filter(i=>i.id!==id).concat([{...d,id}])}else old?await col.doc(old.id).set(d):await col.add(d);ok++}catch{er++}}
   if(local||!col)render();
   toast(er?`${ok} importados, ${er} com erro`:`${ok} cadastros importados`);filtro="Salários elenco";render()}
+let fotoAtual="",fotoPara=null;
+function mostraFoto(){$("sFotoV").innerHTML=fotoAtual?`<img src="${fotoAtual}" alt="Foto">`:`<span>Sem foto</span>`;$("sFotoX").hidden=!fotoAtual}
+$("sFotoF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{fotoAtual=await fotoReduzida(f);mostraFoto()}catch{toast("Não consegui abrir esta imagem")}});
+$("sFotoX").onclick=()=>{fotoAtual="";mostraFoto()};
+$("lista").addEventListener("click",e=>{const b=e.target.closest("[data-foto]");if(!b)return;if(!canW){toast("Seu acesso é só de leitura");return}fotoPara=b.dataset.foto;$("fFoto").value="";$("fFoto").click()});
+$("fFoto").addEventListener("change",async e=>{const f=e.target.files[0];if(!f||!fotoPara)return;const old=items.find(i=>i.id===fotoPara);if(!old)return;
+  let foto;try{foto=await fotoReduzida(f)}catch{toast("Não consegui abrir esta imagem");return}
+  const{id,...resto}=old;const d={...resto,foto,atualizado:new Date().toISOString()};
+  if(local||!col){items=items.map(i=>i.id===id?{...d,id}:i);render();return}
+  try{await col.doc(id).set(d);toast("Foto salva")}catch{toast("Não foi possível salvar a foto")}});
 $("bImp").onclick=()=>{$("fImp").value="";$("fImp").click()};
 $("fImp").addEventListener("change",e=>{const f=e.target.files[0];if(f)importarCadastro(f)});
 $("bEquipe").onclick=equipe;$("uFechar").onclick=()=>$("ovU").classList.remove("show");
