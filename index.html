@@ -768,7 +768,7 @@ async function importarCadastro(file){
   if(!confirm(`Importar ${nA} atletas e ${nC} pessoas da comissão técnica?${nU?`\n${nU} já estão cadastradas e terão os dados pessoais atualizados (valores de salário não mudam).`:""}`))return;
   let ok=0,er=0,n=0;
   for(const it of lidos){const old=acha(it);const lim=Object.fromEntries(Object.entries(it).filter(([k,v])=>v!==""&&v!=null||k==="macro"));
-    let d;if(old){const{id,...resto}=old;d={...resto,...lim,funcao:it.funcao||old.funcao||"",atualizado:new Date().toISOString()};if(me&&old.autor!==me)d.editadoPor=me}
+    let d;if(old){const{id,...resto}=old;d={...resto,...lim,funcao:old.funcao||it.funcao||"",apelido:old.apelido||it.apelido||"",atualizado:new Date().toISOString()};if(me&&old.autor!==me)d.editadoPor=me}
     else d={funcao:"",camisa:"",apelido:"",...it,sal:true,detalhe:"",obs:"",cenario:null,inicio:null,fim:null,qtd:0,clt:0,imagem:0,valor:0,extra:0,ordem:Date.now()+(n++),autor:me||null,atualizado:new Date().toISOString()};
     try{if(local||!col){const id=old?.id||("l"+Date.now()+n);items=items.filter(i=>i.id!==id).concat([{...d,id}])}else old?await col.doc(old.id).set(d):await col.add(d);ok++}catch{er++}}
   if(local||!col)render();
