@@ -59,6 +59,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .vsec{margin:8px 0 -2px;font-weight:700;font-size:13px;color:var(--ink2,inherit)}.plano td,.plano th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.plano{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}.plano th{font-size:12px;color:var(--mut,#666);font-weight:600}.vers{font-size:12px;opacity:.7;margin-top:6px}
 .btn.wa{display:inline-flex;align-items:center;gap:6px;background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none;justify-self:start;margin-top:4px}.btn.wa::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff}.vp-tr{grid-column:1/-1}
 .rodsub span:first-child{display:flex;gap:8px;align-items:baseline}.rodsub small{font-weight:400;color:var(--mute);font-size:12px}
+.cvabas{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.cvaba{display:inline-flex;gap:8px;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:500 14.5px Jost,sans-serif;cursor:pointer;color:var(--ink)}.cvaba span{font:600 12px Inter,sans-serif;background:var(--bg);padding:1px 8px;border-radius:999px}.cvaba.on{background:var(--vd);border-color:var(--vd);color:#fff}.cvaba.on span{background:rgba(255,255,255,.2)}
+.cvsub{display:block;font-weight:400;font-size:12px;color:var(--mute);margin-top:2px}.cvh{display:flex;gap:10px;align-items:center}.cvt td{vertical-align:top}.cvact{white-space:nowrap;text-align:right}
+.cvsit{font-size:13px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card)}.cvsit.s-c{background:var(--vds);color:var(--vd)}.cvsit.s-ok{background:var(--grs);color:var(--gr);font-weight:600}.cvsit.s-n{color:var(--mute)}.cvsit.s-e{border-color:var(--gr)}
 .vsub{margin:4px 0 -4px;font-size:12.5px;color:var(--mute)}
 .vt{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px;font:500 16px/1.2 Jost,sans-serif}.vt span{font:400 13.5px Inter,sans-serif;color:var(--mute)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
@@ -374,6 +377,35 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
     <div class="ft"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
   </form>
 </div>
+<div class="ov" id="ovC" role="dialog" aria-modal="true" aria-labelledby="cT">
+  <form class="dlg" id="formC">
+    <h3 id="cT">Novo convite</h3>
+    <div class="f">
+      <p class="full vsec">Jogo</p>
+      <label>Mando<select id="cMando"><option value="Casa">Jogo em casa</option><option value="Fora">Jogo fora de casa</option></select></label>
+      <label>Rodada<select id="cRod"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select></label>
+      <label>Turno<select id="cTur"><option>Turno</option><option>Returno</option></select></label>
+      <label>Adversário<input id="cAdv" list="dlAdv"></label>
+      <label id="cLocL">Local<select id="cLoc"><option>Hebraica</option><option>Tijuca</option><option>Outro</option></select></label>
+      <label id="cCidL" hidden>Cidade<select id="cCid"><option>São Paulo</option><option>Bauru</option><option>Brusque</option><option>Londrina</option><option>Belo Horizonte</option><option>Uberlândia</option><option>Brasília</option></select></label>
+      <label>Data do jogo<input id="cData" type="date"></label>
+      <label>Horário<input id="cHora" type="time"></label>
+      <p class="full vsec">Convidado</p>
+      <label class="full">Nome<input id="cNome" required></label>
+      <label>Telefone / WhatsApp<input id="cTel" type="tel" placeholder="(21) 99999-9999"></label>
+      <label>E-mail<input id="cMail" type="email"></label>
+      <label>Documento (CPF ou RG)<input id="cDoc"></label>
+      <label>Quantidade de convites<input id="cQtd" inputmode="numeric" value="1"></label>
+      <label>Categoria<select id="cCat"><option>Patrocinador</option><option>Família de atleta</option><option>Diretoria / clube</option><option>Imprensa</option><option>Autoridade</option><option>Parceiro</option><option>Outros</option></select></label>
+      <label>Convidado por<input id="cPor" placeholder="Quem fez o convite"></label>
+      <label>Situação<select id="cSit"><option>Pendente</option><option>Enviado</option><option>Confirmado</option><option>Compareceu</option><option>Não compareceu</option><option>Recusou</option></select></label>
+      <label class="full">Observação<input id="cObs"></label>
+      <div class="full"><a class="btn sm wa" id="cWa" target="_blank" rel="noopener" hidden>Enviar convite pelo WhatsApp</a></div>
+    </div>
+    <datalist id="dlAdv"></datalist>
+    <div class="ft"><button type="button" class="btn" id="cCancel">Cancelar</button><button class="btn pri" type="submit">Salvar convite</button></div>
+  </form>
+</div>
 <div class="ov" id="ovDel" role="dialog" aria-modal="true">
   <div class="dlg"><h3>Excluir subitem?</h3><p id="delTxt"></p>
   <div class="ft"><button class="btn" id="delNo">Cancelar</button><button class="btn pri" id="delYes">Excluir</button></div></div>
@@ -392,7 +424,7 @@ const parse=s=>{s=String(s??"").trim().replace(/[R$\s]/g,"");if(!s)return null;i
 const fmtIn=n=>n==null?"":String(n).replace(".",",");
 const totOf=it=>(Number(it.valor)||0)*(it.qtd==null||it.qtd===""?1:Number(it.qtd)||0)+(Number(it.extra)||0);
 const SAL=["Salários elenco","Salários CT"];const ehSal=m=>SAL.includes(m);
-const VIA="Viagens Superliga",PLANO="__plano",CTV="__ct";const VCAT=[["pExtra","Passagens extra"],["pCbv","Passagens CBV"],["traslado","Traslado"],["alimentacao","Alimentação"],["hospedagem","Hospedagem"]];
+const VIA="Viagens Superliga",PLANO="__plano",CTV="__ct",CONV="__conv";let convites=[],convCol=null,convMando="Casa",convEdit=null;const VCAT=[["pExtra","Passagens extra"],["pCbv","Passagens CBV"],["traslado","Traslado"],["alimentacao","Alimentação"],["hospedagem","Hospedagem"]];
 const VTXT=[["vRod","rodada"],["vTur","turno"],["vCid","cidade"],["vSit","situacao"],["vAdv","adversario"],["vGin","ginasio"],["vJData","jogoData"],["vJHora","jogoHora"],["vTransp","transporte"],["vPess","pessoas"],["vPExtQ","pExtraQtd"],["vIda","ida"],["vIdaH","idaHora"],["vIdaI","idaInfo"],["vVol","volta"],["vVolH","voltaHora"],["vVolI","voltaInfo"],["vTrN","trNome"],["vTrC","trCnpj"],["vTrR","trResp"],["vTrT","trTel"],["vTrM","trMail"],["vTrE","trEnd"],["vHoN","hoNome"],["vHoT","hoTel"],["vHoE","hoEnd"],["vAlN","alNome"],["vAlT","alTel"],["vAlE","alEnd"],["vAgN","agNome"],["vAgT","agTel"],["vAgE","agEnd"]];const VDEF={vRod:"1",vTur:"Turno",vCid:"São Paulo",vSit:"Planejada"};
 const fmtCnpj=v=>{const d=soDig(v).slice(0,14);return d.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2")};
 const waNum=t=>{let d=soDig(t);if(!d)return"";if(!(d.startsWith("55")&&d.length>=12))d="55"+d.replace(/^0+/,"");return d};
@@ -438,6 +470,37 @@ function prodRodadas(its,rowH){const ks=[...new Set(its.map(rodKey))].sort((a,b)
     return `<div class="sub rodsub"><span>${lab}<small>${l.length} ite${l.length===1?"m":"ns"}</small></span><span class="num">${brl(sub)}</span></div>`+l.map(rowH).join("")}).join("")}
 function prodResumo(its){const c=its.filter(conta);const jogos=[...new Set(c.filter(i=>i.rodada).map(rodKey))];const porJ=c.filter(i=>i.rodada).reduce((a,i)=>a+totOf(i),0),ger=c.filter(i=>!i.rodada).reduce((a,i)=>a+totOf(i),0);
   return `<div class="salres"><div><b class="num">${brl(porJ+ger)}</b><span>total da produção</span></div><div><b class="num">${brl(porJ)}</b><span>custos por rodada</span></div><div><b class="num">${jogos.length}</b><span>rodada${jogos.length===1?"":"s"} com custo</span></div><div><b class="num">${brl(jogos.length?porJ/jogos.length:0)}</b><span>média por rodada</span></div><div><b class="num">${brl(ger)}</b><span>custos gerais</span></div></div>`}
+const SITC={"Pendente":"p","Enviado":"e","Confirmado":"c","Compareceu":"ok","Não compareceu":"n","Recusou":"n"};
+const jogoKey=c=>(c.turno==="Returno"?100:0)+(Number(c.rodada)||0);
+const localConv=c=>c.mando==="Fora"?(c.cidade||""):(c.local||"");
+const msgConv=c=>{const j=c.mando==="Fora"?`${c.adversario||"adversário"} x Fluminense`:`Fluminense x ${c.adversario||"adversário"}`;const q=Number(c.qtd)||1;
+  return `Olá${c.nome?", "+c.nome.split(" ")[0]:""}! O Fluminense Vôlei Feminino tem o prazer de convidar você para o jogo ${j}, pela ${c.rodada}ª rodada da Superliga (${String(c.turno||"").toLowerCase()})`+(c.data?`, em ${dBR(c.data)}${c.hora?" às "+c.hora:""}`:"")+(localConv(c)?`, ${c.mando==="Fora"?"em":"no ginásio"} ${localConv(c)}`:"")+`. São ${q} convite${q>1?"s":""} em seu nome. Por favor, confirme sua presença respondendo esta mensagem.`};
+function convitesH(){const l=convites.filter(c=>(c.mando||"Casa")===convMando);const soma=f=>l.filter(f).reduce((a,c)=>a+(Number(c.qtd)||0),0);
+  const abas=`<div class="cvabas" role="tablist">${[["Casa","Jogos em casa"],["Fora","Jogos fora de casa"]].map(([k,t])=>`<button type="button" role="tab" aria-selected="${convMando===k}" class="cvaba${convMando===k?" on":""}" data-mando="${k}">${t}<span>${convites.filter(c=>(c.mando||"Casa")===k).reduce((a,c)=>a+(Number(c.qtd)||0),0)}</span></button>`).join("")}</div>`;
+  const res=`<div class="salres"><div><b class="num">${soma(()=>true)}</b><span>convites</span></div><div><b class="num">${l.length}</b><span>convidados</span></div><div><b class="num">${soma(c=>c.situacao==="Confirmado"||c.situacao==="Compareceu")}</b><span>confirmados</span></div><div><b class="num">${soma(c=>c.situacao==="Compareceu")}</b><span>compareceram</span></div><div><b class="num">${soma(c=>!c.situacao||c.situacao==="Pendente"||c.situacao==="Enviado")}</b><span>aguardando resposta</span></div></div>`;
+  if(!l.length)return abas+`<div class="empty">Nenhum convite para ${convMando==="Casa"?"jogos em casa":"jogos fora de casa"} ainda. Use <b>+ Novo convite</b>.</div>`;
+  const ks=[...new Set(l.map(jogoKey))].sort((a,b)=>a-b);
+  return abas+res+ks.map(k=>{const g=l.filter(c=>jogoKey(c)===k).sort((a,b)=>(a.categoria||"").localeCompare(b.categoria||"")||(a.nome||"").localeCompare(b.nome||""));const c0=g.find(c=>c.adversario)||g[0];
+    const q=g.reduce((a,c)=>a+(Number(c.qtd)||0),0);
+    return `<section class="grp"><h2><span>Rodada ${k%100} · ${k>=100?"Returno":"Turno"}${c0.adversario?` · ${convMando==="Casa"?"Flu x "+esc(c0.adversario):esc(c0.adversario)+" x Flu"}`:""}<small class="cvsub">${[c0.data?dBR(c0.data)+(c0.hora?" às "+esc(c0.hora):""):"",esc(localConv(c0))].filter(Boolean).join(" · ")}</small></span><span class="cvh"><span class="num">${q} convite${q===1?"":"s"}</span><button type="button" class="btn sm" data-cvlista="${k}">Lista para portaria</button></span></h2>
+      <table class="plano cvt"><thead><tr><th>Convidado</th><th>Categoria</th><th>Qtd</th><th>Situação</th><th>Contato</th><th></th></tr></thead><tbody>${g.map(c=>{const wl=waLink(c.telefone,msgConv(c));return `<tr><td><b>${esc(c.nome)}</b>${c.convidadoPor?`<small class="cvsub">por ${esc(c.convidadoPor)}</small>`:""}${c.obs?`<small class="cvsub">${esc(c.obs)}</small>`:""}</td><td>${esc(c.categoria||"")}</td><td class="num">${esc(String(c.qtd||1))}</td><td><select class="cvsit s-${SITC[c.situacao||"Pendente"]}" data-cvsit="${esc(c.id)}" aria-label="Situação de ${esc(c.nome)}" ${canW?"":"disabled"}>${Object.keys(SITC).map(x=>`<option ${x===(c.situacao||"Pendente")?"selected":""}>${x}</option>`).join("")}</select></td><td>${wl?`<a class="btn sm wa" href="${esc(wl)}" target="_blank" rel="noopener">WhatsApp</a>`:c.telefone?esc(c.telefone):""}${c.email?`<small class="cvsub"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></small>`:""}</td><td class="cvact"><button class="ic" type="button" data-cved="${esc(c.id)}" aria-label="Editar">✎</button><button class="ic" type="button" data-cvdel="${esc(c.id)}" aria-label="Excluir">✕</button></td></tr>`}).join("")}</tbody></table></section>`}).join("")}
+function ultimoJogo(m){const u=convites.filter(x=>(x.mando||"Casa")===m).sort((a,b)=>(b.criadoEm||"").localeCompare(a.criadoEm||""))[0];return u?{mando:m,rodada:u.rodada,turno:u.turno,adversario:u.adversario,local:u.local,cidade:u.cidade,data:u.data,hora:u.hora}:{mando:m}}
+function cLocVis(){const f=$("cMando").value==="Fora";$("cLocL").hidden=f;$("cCidL").hidden=!f}
+function cWa(){const c=convForm();const l=waLink(c.telefone,msgConv(c));$("cWa").hidden=!l;if(l)$("cWa").href=l}
+function convForm(){return{mando:$("cMando").value,rodada:Number($("cRod").value),turno:$("cTur").value,adversario:$("cAdv").value.trim(),local:$("cMando").value==="Casa"?$("cLoc").value:"",cidade:$("cMando").value==="Fora"?$("cCid").value:"",data:$("cData").value||null,hora:$("cHora").value||"",nome:$("cNome").value.trim(),telefone:$("cTel").value.trim(),email:$("cMail").value.trim(),documento:$("cDoc").value.trim(),qtd:Math.max(1,Number(soDig($("cQtd").value))||1),categoria:$("cCat").value,convidadoPor:$("cPor").value.trim(),situacao:$("cSit").value,obs:$("cObs").value.trim()}}
+function abrirConv(c){if(!canW){toast("Seu acesso é só de leitura");return}convEdit=c?c.id:null;$("cT").textContent=c?"Editar convite":"Novo convite";
+  const base=c||ultimoJogo(convMando);
+  $("cMando").value=base.mando||"Casa";$("cRod").value=String(base.rodada||1);$("cTur").value=base.turno||"Turno";$("cAdv").value=base.adversario||"";$("cLoc").value=base.local||ativo||"Hebraica";$("cCid").value=base.cidade||"São Paulo";$("cData").value=base.data||"";$("cHora").value=base.hora||"";
+  $("cNome").value=c?.nome||"";$("cTel").value=c?.telefone||"";$("cMail").value=c?.email||"";$("cDoc").value=c?.documento||"";$("cQtd").value=String(c?.qtd||1);$("cCat").value=c?.categoria||"Patrocinador";$("cPor").value=c?.convidadoPor||"";$("cSit").value=c?.situacao||"Pendente";$("cObs").value=c?.obs||"";
+  $("dlAdv").innerHTML=[...new Set(convites.map(x=>x.adversario).concat(items.map(i=>i.via?.adversario)).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join("");
+  cLocVis();cWa();$("ovC").classList.add("show");setTimeout(()=>$("cNome").focus(),50)}
+async function salvaConv(id,d){if(local||!convCol){if(id)convites=convites.map(c=>c.id===id?{...d,id}:c);else convites.push({...d,id:"c"+Date.now()});render();return true}
+  try{id?await convCol.doc(id).set(d):await convCol.add(d);return true}catch{toast("Não foi possível salvar o convite");return false}}
+async function exportaPortaria(k){const l=convites.filter(c=>(c.mando||"Casa")===convMando&&jogoKey(c)===k&&c.situacao!=="Recusou").sort((a,b)=>(a.nome||"").localeCompare(b.nome||""));if(!l.length)return;
+  try{await loadXLSX()}catch{toast("Não foi possível gerar a planilha");return}
+  const c0=l.find(c=>c.adversario)||l[0];const tit=`Rodada ${k%100} ${k>=100?"Returno":"Turno"}${c0.adversario?" - "+c0.adversario:""}`;
+  const a=[[`Lista de convidados · ${tit}${c0.data?" · "+dBR(c0.data):""}`],[],["Nome","Documento","Qtd","Categoria","Convidado por","Situação","Presença"]];l.forEach(c=>a.push([c.nome,c.documento||"",Number(c.qtd)||1,c.categoria||"",c.convidadoPor||"",c.situacao||"Pendente",""]));a.push([],["Total de convites","",l.reduce((s,c)=>s+(Number(c.qtd)||1),0)]);
+  const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=[{wch:32},{wch:18},{wch:6},{wch:18},{wch:20},{wch:14},{wch:12}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Convidados");XLSX.writeFile(wb,`Convidados ${tit}.xlsx`)}
 function viagensH(its){
   if(!its.length)return `<div class="empty">Nenhuma viagem cadastrada. Use <b>+ Nova viagem</b> — cada viagem guarda jogo, logística, custos e prestadores.</div>`;
   const prest=(t,n,tel,e)=>n||tel||e?`<div class="vp"><span>${t}</span><b>${esc(n||"—")}</b>${tel?`<a href="tel:${esc(soDig(tel))}">${esc(tel)}</a>`:""}${e?`<small>${esc(e)}</small>`:""}</div>`:"";
@@ -471,13 +534,14 @@ function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT
     </article>`}).join("")}</div>`}
 function render(){
   items.forEach(i=>{if(i.macro==="Custo de viagens")i.macro=VIA});
-  $("novo").textContent=filtro===CTV||filtro==="Salários CT"?"+ Novo profissional":filtro==="Salários elenco"?"+ Nova atleta":filtro===VIA?"+ Nova viagem":"+ Novo subitem";
+  $("novo").textContent=filtro===CTV||filtro==="Salários CT"?"+ Novo profissional":filtro==="Salários elenco"?"+ Nova atleta":filtro===VIA?"+ Nova viagem":filtro===CONV?"+ Novo convite":"+ Novo subitem";
   const cont=items.filter(conta);const total=cont.reduce((s,i)=>s+totOf(i),0);
   $("total").textContent=brl(total);$("nItens").textContent=items.length;$("nVal").textContent=items.filter(i=>totOf(i)>0).length;
   const por=MACROS.map(([m,c])=>{const its=items.filter(i=>i.macro===m);return{m,c,n:its.length,v:its.filter(conta).reduce((s,i)=>s+totOf(i),0)}});
   $("stack").innerHTML=total?por.filter(p=>p.v>0).map(p=>`<span style="width:${p.v/total*100}%;background:${p.c}" title="${esc(p.m)}"></span>`).join(""):"";
   $("nav").innerHTML=`<button class="ni ov${filtro?"":" on"}" data-m=""><i></i><span class="n">Visão geral</span><span class="v">${brl(total)}</span></button><div class="sep">Tópicos de custo</div>`+por.map(p=>`<button class="ni${filtro===p.m?" on":""}" data-m="${esc(p.m)}"><i style="background:${p.c}"></i><span class="n">${esc(p.m)}</span><span class="v">${brl(p.v)}${p.m===PJ?" · "+esc(ativo):""}</span></button>`).join("");
-  $("nav").insertAdjacentHTML("beforeend",`<div class="sep">Cadastros</div><button class="ni${filtro===CTV?" on":""}" data-m="${CTV}"><i style="background:#8cc4a8"></i><span class="n">Comissão técnica</span><span class="v">${items.filter(i=>i.macro==="Salários CT").length} profissiona${items.filter(i=>i.macro==="Salários CT").length===1?"l":"is"}</span></button><button class="ni${filtro===PLANO?" on":""}" data-m="${PLANO}"><i style="background:#0e6b47"></i><span class="n">Plano de saúde</span><span class="v">${items.filter(i=>i.sal&&i.carteira).length}/${items.filter(i=>i.sal).length}</span></button>`);
+  $("nav").insertAdjacentHTML("beforeend",`<div class="sep">Cadastros</div><button class="ni${filtro===CONV?" on":""}" data-m="${CONV}"><i style="background:#7a1631"></i><span class="n">Convites para jogos</span><span class="v">${convites.reduce((a,c)=>a+(Number(c.qtd)||0),0)}</span></button><button class="ni${filtro===CTV?" on":""}" data-m="${CTV}"><i style="background:#8cc4a8"></i><span class="n">Comissão técnica</span><span class="v">${items.filter(i=>i.macro==="Salários CT").length} profissiona${items.filter(i=>i.macro==="Salários CT").length===1?"l":"is"}</span></button><button class="ni${filtro===PLANO?" on":""}" data-m="${PLANO}"><i style="background:#0e6b47"></i><span class="n">Plano de saúde</span><span class="v">${items.filter(i=>i.sal&&i.carteira).length}/${items.filter(i=>i.sal).length}</span></button>`);
+  if(filtro===CONV){$("chips").hidden=true;$("cen").innerHTML="";$("lista").innerHTML=convitesH();return}
   if(filtro===CTV){$("chips").hidden=true;$("cen").innerHTML="";const q=$("q").value.trim().toLowerCase();const F=FUNCOES["Salários CT"];
     const l=items.filter(i=>i.macro==="Salários CT"&&(!q||(i.subitem+" "+(i.funcao||"")).toLowerCase().includes(q))).sort((a,b)=>((F.indexOf(a.funcao)+1||99)-(F.indexOf(b.funcao)+1||99))||a.subitem.localeCompare(b.subitem));
     const falta=F.filter(f=>f!=="Outra"&&!items.some(i=>i.macro==="Salários CT"&&i.funcao===f));
@@ -562,10 +626,10 @@ $("sNasc").addEventListener("change",()=>{const a=idadeDe($("sNasc").value);$("s
 function prev(){if($("fMacro").value===VIA){const t=vSoma();$("vTot").value=brl(t);$("fTot").textContent=brl(t);return}if(ehSal($("fMacro").value)){const mm=(parse($("sClt").value)||0)+(parse($("sImg").value)||0),me=parse($("sMes").value)??0;$("sTotM").value=brl(mm);$("sTotT").value=brl(mm*me);$("fTot").textContent=brl(mm*me);return}
   $("fTot").textContent=brl((parse($("fVal").value)||0)*(parse($("fQtd").value)??1))}
 ["fQtd","fVal","sClt","sImg","sMes","vPExt","vPCbv","vTras","vAlim","vHosp"].forEach(id=>$(id).addEventListener("input",prev));
-$("novo").onclick=()=>abrir(null);
+$("novo").onclick=()=>filtro===CONV?abrirConv(null):abrir(null);
 $("cancel").onclick=()=>$("ov").classList.remove("show");
 $("delNo").onclick=()=>$("ovDel").classList.remove("show");
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("ov").classList.remove("show");$("ovDel").classList.remove("show")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("ov").classList.remove("show");$("ovC").classList.remove("show");$("ovDel").classList.remove("show")}});
 
 $("form").addEventListener("submit",async e=>{e.preventDefault();
   const d={macro:$("fMacro").value,subitem:$("fSub").value.trim(),detalhe:$("fDet").value.trim(),qtd:parse($("fQtd").value),valor:parse($("fVal").value)??0,obs:$("fObs").value.trim(),cenario:$("fMacro").value===PJ&&$("fCen").value?$("fCen").value:null,atualizado:new Date().toISOString()};
@@ -671,6 +735,18 @@ async function importarCadastro(file){
   if(local||!col)render();
   toast(er?`${ok} importados, ${er} com erro`:`${ok} cadastros importados`);filtro="Salários elenco";render()}
 let fotoAtual="",fotoPara=null,ultimaRod={};
+$("cMando").addEventListener("change",()=>{if(!convEdit){const b=ultimoJogo($("cMando").value);$("cRod").value=String(b.rodada||1);$("cTur").value=b.turno||"Turno";$("cAdv").value=b.adversario||"";$("cData").value=b.data||"";$("cHora").value=b.hora||"";if(b.local)$("cLoc").value=b.local;if(b.cidade)$("cCid").value=b.cidade}cLocVis();cWa()});
+["cRod","cTur","cAdv","cLoc","cCid","cData","cHora","cNome","cTel","cQtd"].forEach(id=>{$(id).addEventListener("input",cWa);$(id).addEventListener("change",cWa)});
+$("cCancel").onclick=()=>$("ovC").classList.remove("show");
+$("formC").addEventListener("submit",async e=>{e.preventDefault();const d=convForm();if(!d.nome){$("cNome").focus();return}const old=convEdit&&convites.find(c=>c.id===convEdit);
+  const doc={...(old?Object.fromEntries(Object.entries(old).filter(([k])=>k!=="id")):{criadoEm:new Date().toISOString(),autor:me||null}),...d,atualizado:new Date().toISOString()};
+  if(await salvaConv(convEdit,doc)){convMando=d.mando;$("ovC").classList.remove("show");toast(convEdit?"Convite atualizado":"Convite salvo");if(local||!convCol)render()}});
+$("lista").addEventListener("click",async e=>{const ab=e.target.closest("[data-mando]");if(ab){convMando=ab.dataset.mando;render();return}
+  const ed=e.target.closest("[data-cved]");if(ed){abrirConv(convites.find(c=>c.id===ed.dataset.cved));return}
+  const lp=e.target.closest("[data-cvlista]");if(lp){exportaPortaria(Number(lp.dataset.cvlista));return}
+  const dl=e.target.closest("[data-cvdel]");if(dl){if(!canW)return;const c=convites.find(x=>x.id===dl.dataset.cvdel);if(!c||!confirm(`Excluir o convite de ${c.nome}?`))return;
+    if(local||!convCol){convites=convites.filter(x=>x.id!==c.id);render()}else{try{await convCol.doc(c.id).delete()}catch{toast("Não foi possível excluir")}}}});
+$("lista").addEventListener("change",async e=>{const sl=e.target.closest("[data-cvsit]");if(!sl)return;const c=convites.find(x=>x.id===sl.dataset.cvsit);if(!c)return;const{id,...r}=c;await salvaConv(id,{...r,situacao:sl.value,atualizado:new Date().toISOString()})});
 function mostraFoto(){$("sFotoV").innerHTML=fotoAtual?`<img src="${fotoAtual}" alt="Foto">`:`<span>Sem foto</span>`;$("sFotoX").hidden=!fotoAtual}
 $("sFotoF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{fotoAtual=await fotoReduzida(f);mostraFoto()}catch{toast("Não consegui abrir esta imagem")}});
 $("sFotoX").onclick=()=>{fotoAtual="";mostraFoto()};
@@ -694,6 +770,7 @@ render();
   $("bImp").hidden=!canW;
   if(!db){local=true;$("status").textContent="Modo local: os dados não ficam salvos nesta visualização.";return}
   col=db.collection("itens");cfg=db.doc("config/geral");
+  convCol=db.collection("convites");convCol.onSnapshot(sn=>{convites=sn.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   cfg.onSnapshot(sn=>{const c=sn.exists&&sn.data().cenario;if(c&&CEN.includes(c)&&c!==ativo){ativo=c;render()}},()=>{});
   const t=setTimeout(()=>{$("status").textContent="Não consegui carregar os dados ainda…"},10000);
   col.onSnapshot(snap=>{if(!(snap.metadata&&snap.metadata.fromCache)){clearTimeout(t);$("status").textContent="Sincronizado · salvo automaticamente"}
