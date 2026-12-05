@@ -73,6 +73,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .cvchip{display:inline-flex;gap:4px;align-items:center;padding:3px 4px 3px 10px;border-radius:999px;background:var(--vds);color:var(--vd);font-size:12.5px}.cvchip button{border:0;background:none;color:inherit;cursor:pointer;font-size:12px;padding:0 4px}
 .cvfil{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;color:var(--mute);margin:0 0 12px}.cvfil select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
 .hconv{background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit;display:block}.side .hconv b{color:var(--gr)}.hconv:hover b,.hconv.on b{text-decoration:underline}
+.cvexp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.cvexp .cvfil{margin:0}.cvexp .btn{margin-left:auto}
 .vsub{margin:4px 0 -4px;font-size:12.5px;color:var(--mute)}
 .vt{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px;font:500 16px/1.2 Jost,sans-serif}.vt span{font:400 13.5px Inter,sans-serif;color:var(--mute)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
@@ -515,7 +516,7 @@ function convitesH(){const l0=convites.filter(c=>(c.mando||"Casa")===convMando);
   let abas=`<div class="cvabas" role="tablist">${[["Casa","Jogos em casa"],["Fora","Jogos fora de casa"]].map(([k,t])=>`<button type="button" role="tab" aria-selected="${convMando===k}" class="cvaba${convMando===k?" on":""}" data-mando="${k}">${t}<span>${convites.filter(c=>(c.mando||"Casa")===k).reduce((a,c)=>a+(Number(c.qtd)||0),0)}</span></button>`).join("")}</div>`;
   const res=`<div class="salres"><div><b class="num">${soma(()=>true)}</b><span>convites</span></div><div><b class="num">${l.length}</b><span>convidados</span></div><div><b class="num">${soma(c=>c.situacao==="Confirmado"||c.situacao==="Compareceu")}</b><span>confirmados</span></div><div><b class="num">${soma(c=>c.situacao==="Compareceu")}</b><span>compareceram</span></div><div><b class="num">${soma(c=>!c.situacao||c.situacao==="Pendente"||c.situacao==="Enviado"||c.situacao==="Pré-cadastrado")}</b><span>aguardando resposta</span></div></div>`;
   const filt=pors.length?`<label class="cvfil">Cadastrado por <select id="cvPor"><option value="">Todos</option>${pors.map(p=>`<option ${p===convPor?"selected":""}>${esc(p)}</option>`).join("")}</select></label>`:"";
-  abas+=painelLink()+filt;
+  abas+=painelLink()+`<div class="cvexp">${filt}<button type="button" class="btn sm" data-cvexp ${convites.length?"":"disabled"}>Exportar lista completa (Excel)</button></div>`;
   if(!l.length)return abas+`<div class="empty">Nenhum convite para ${convMando==="Casa"?"jogos em casa":"jogos fora de casa"} ainda. Use <b>+ Novo convite</b>.</div>`;
   const ks=[...new Set(l.map(jogoKey))].sort((a,b)=>a-b);
   return abas+res+ks.map(k=>{const g=l.filter(c=>jogoKey(c)===k).sort((a,b)=>(a.categoria||"").localeCompare(b.categoria||"")||(a.nome||"").localeCompare(b.nome||""));const c0=g.find(c=>c.adversario)||g[0];
@@ -533,6 +534,23 @@ function abrirConv(c){if(!canW){toast("Seu acesso é só de leitura");return}con
   cLocVis();cWa();$("ovC").classList.add("show");setTimeout(()=>$("cNome").focus(),50)}
 async function salvaConv(id,d){if(local||!convCol){if(id)convites=convites.map(c=>c.id===id?{...d,id}:c);else convites.push({...d,id:"c"+Date.now()});render();return true}
   try{id?await convCol.doc(id).set(d):await convCol.add(d);return true}catch{toast("Não foi possível salvar o convite");return false}}
+function tipoConv(c){if(c.vinculoTipo)return c.vinculoTipo==="Atleta"?"Atleta":"CT";const n=normN(c.convidadoPor);if(!n)return"";const p=items.find(i=>ehSal(i.macro)&&(normN(i.subitem)===n||normN(i.apelido)===n));return p?(p.macro==="Salários elenco"?"Atleta":"CT"):""}
+async function exportaConvites(){if(!convites.length)return;try{await loadXLSX()}catch{toast("Não foi possível gerar a planilha");return}
+  const jogo=c=>`R${c.rodada||"?"} ${c.turno==="Returno"?"Returno":"Turno"} · ${c.mando==="Fora"?(c.adversario||"")+" x Flu":"Flu x "+(c.adversario||"")}`;
+  const doc=c=>c.documento?(/^\d{11}$/.test(c.documento)?fmtCpf(c.documento):c.documento):"";
+  const ord=(a,b)=>(a.convidadoPor||"").localeCompare(b.convidadoPor||"")||((a.mando==="Fora")-(b.mando==="Fora"))||jogoKey(a)-jogoKey(b)||(a.nome||"").localeCompare(b.nome||"");
+  const H=["Jogo","Mando","Data do jogo","Local / cidade","Convidado","CPF / documento","Telefone","E-mail","Qtd","Situação","Origem","Observação"];
+  const linha=c=>[jogo(c),c.mando==="Fora"?"Fora":"Casa",dBR(c.data),localConv(c),c.nome||"",doc(c),c.telefone||"",c.email||"",Number(c.qtd)||1,c.situacao||"Pendente",c.origem==="link"?"Link":"Manual",c.obs||""];
+  const nomeP=c=>{const p=c.vinculoId&&items.find(i=>i.id===c.vinculoId);return p?p.subitem+(p.apelido&&normN(p.apelido)!==normN(p.subitem)?` (${p.apelido})`:""):(c.convidadoPor||"")};
+  const wb=XLSX.utils.book_new();const cols=w=>w.map(x=>({wch:x}));
+  const folha=(tit,quem,lista)=>{const a=[[quem,...H]];lista.sort((x,y)=>nomeP(x).localeCompare(nomeP(y))||ord(x,y)).forEach(c=>a.push([nomeP(c),...linha(c)]));a.push([],["Total de convites","","","","","","","","",lista.reduce((s,c)=>s+(Number(c.qtd)||1),0)]);
+    const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=cols([26,28,7,11,16,30,18,16,26,5,14,8,24]);ws["!autofilter"]={ref:"A1:M"+(lista.length+1)};XLSX.utils.book_append_sheet(wb,ws,tit)};
+  const at=convites.filter(c=>tipoConv(c)==="Atleta"),ct=convites.filter(c=>tipoConv(c)==="CT"),out=convites.filter(c=>!tipoConv(c));
+  folha("Convidados das atletas","Atleta",at);folha("Convidados da CT","Membro da CT",ct);if(out.length)folha("Outros convidados","Convidado por",out);
+  const res=[["Pessoa","Vínculo","Convidados","Convites (qtd)"]];const pes={};convites.forEach(c=>{const t=tipoConv(c);if(!t)return;const k=nomeP(c);const x=pes[k]||(pes[k]={t,n:0,q:0});x.n++;x.q+=Number(c.qtd)||1});
+  Object.entries(pes).sort((a,b)=>a[1].t.localeCompare(b[1].t)||a[0].localeCompare(b[0])).forEach(([k,x])=>res.push([k,x.t==="Atleta"?"Atleta":"Comissão técnica",x.n,x.q]));
+  const wr=XLSX.utils.aoa_to_sheet(res);wr["!cols"]=cols([28,18,12,14]);XLSX.utils.book_append_sheet(wb,wr,"Resumo por pessoa");
+  XLSX.writeFile(wb,`Convidados Vôlei Flu ${new Date().toLocaleDateString("pt-BR").replace(/\//g,"-")}.xlsx`)}
 async function exportaPortaria(k){const l=convites.filter(c=>(c.mando||"Casa")===convMando&&jogoKey(c)===k&&c.situacao!=="Recusou").sort((a,b)=>(a.nome||"").localeCompare(b.nome||""));if(!l.length)return;
   try{await loadXLSX()}catch{toast("Não foi possível gerar a planilha");return}
   const c0=l.find(c=>c.adversario)||l[0];const tit=`Rodada ${k%100} ${k>=100?"Returno":"Turno"}${c0.adversario?" - "+c0.adversario:""}`;
@@ -796,6 +814,7 @@ $("formJ").addEventListener("submit",async e=>{e.preventDefault();const m=$("jMa
 $("lista").addEventListener("change",async e=>{if(e.target.id==="cvPor"){convPor=e.target.value;render()}if(e.target.id==="lkAberto"){linkCfg={...linkCfg,aberto:e.target.checked};await salvaLink();render()}});
 $("lista").addEventListener("click",async e=>{if(e.target.closest("[data-lkcopia]")){try{await navigator.clipboard.writeText(LINK_CONV());toast("Link copiado")}catch{toast("Copie o link no campo ao lado")}return}
   if(e.target.closest("[data-lknovo]")){abrirJogoLink(null);return}
+  if(e.target.closest("[data-cvexp]")){exportaConvites();return}
   const le=e.target.closest("[data-lked]");if(le){abrirJogoLink((linkCfg.jogos||[]).find(j=>j.chave===le.dataset.lked));return}
   const ld=e.target.closest("[data-lkdel]");if(ld){if(!confirm("Tirar este jogo do link? Os convidados já cadastrados continuam na lista."))return;linkCfg={...linkCfg,jogos:(linkCfg.jogos||[]).filter(j=>j.chave!==ld.dataset.lkdel)};await salvaLink();render();return}});
 $("lista").addEventListener("click",async e=>{const ab=e.target.closest("[data-mando]");if(ab){convMando=ab.dataset.mando;render();return}
