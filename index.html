@@ -62,6 +62,13 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .cvabas{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.cvaba{display:inline-flex;gap:8px;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:500 14.5px Jost,sans-serif;cursor:pointer;color:var(--ink)}.cvaba span{font:600 12px Inter,sans-serif;background:var(--bg);padding:1px 8px;border-radius:999px}.cvaba.on{background:var(--vd);border-color:var(--vd);color:#fff}.cvaba.on span{background:rgba(255,255,255,.2)}
 .cvsub{display:block;font-weight:400;font-size:12px;color:var(--mute);margin-top:2px}.cvh{display:flex;gap:10px;align-items:center}.cvt td{vertical-align:top}.cvact{white-space:nowrap;text-align:right}
 .cvsit{font-size:13px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card)}.cvsit.s-c{background:var(--vds);color:var(--vd)}.cvsit.s-ok{background:var(--grs);color:var(--gr);font-weight:600}.cvsit.s-n{color:var(--mute)}.cvsit.s-e{border-color:var(--gr)}
+.cvlink{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--vd);border-radius:14px;padding:14px 16px;margin:0 0 14px;display:grid;gap:10px}
+.cvlink-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.cvlink-h b{display:block;font:500 16px Jost,sans-serif}.cvlink-h span{font-size:13px;color:var(--mute)}
+.cvsw{display:flex;gap:6px;align-items:center;font-size:13.5px;white-space:nowrap}.cvsw input{width:18px;height:18px;accent-color:var(--vd)}
+.cvlink-u{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cvlink-u input{flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;background:var(--bg)}.cvlink-u .wa{margin:0}
+.cvlink-j{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}.cvlink-j>span:first-child{color:var(--mute)}.cvlink-j em{color:var(--mute)}
+.cvchip{display:inline-flex;gap:4px;align-items:center;padding:3px 4px 3px 10px;border-radius:999px;background:var(--vds);color:var(--vd);font-size:12.5px}.cvchip button{border:0;background:none;color:inherit;cursor:pointer;font-size:12px;padding:0 4px}
+.cvfil{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;color:var(--mute);margin:0 0 12px}.cvfil select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
 .vsub{margin:4px 0 -4px;font-size:12.5px;color:var(--mute)}
 .vt{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px;font:500 16px/1.2 Jost,sans-serif}.vt span{font:400 13.5px Inter,sans-serif;color:var(--mute)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
@@ -330,7 +337,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
           <label>Turno<select id="vTur"><option>Turno</option><option>Returno</option></select></label>
           <label>Cidade<select id="vCid"><option>São Paulo</option><option>Bauru</option><option>Brusque</option><option>Londrina</option><option>Belo Horizonte</option><option>Uberlândia</option><option>Brasília</option></select></label>
           <label>Situação<select id="vSit"><option>Planejada</option><option>Confirmada</option><option>Realizada</option><option>Cancelada</option></select></label>
-          <label>Adversário<input id="vAdv"></label>
+          <label>Adversário<select id="vAdv" class="advsel"></select></label>
           <label>Ginásio<input id="vGin"></label>
           <label>Data do jogo<input id="vJData" type="date"></label>
           <label>Horário do jogo<input id="vJHora" type="time"></label>
@@ -385,7 +392,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
       <label>Mando<select id="cMando"><option value="Casa">Jogo em casa</option><option value="Fora">Jogo fora de casa</option></select></label>
       <label>Rodada<select id="cRod"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select></label>
       <label>Turno<select id="cTur"><option>Turno</option><option>Returno</option></select></label>
-      <label>Adversário<input id="cAdv" list="dlAdv"></label>
+      <label>Adversário<select id="cAdv" class="advsel"></select></label>
       <label id="cLocL">Local<select id="cLoc"><option>Hebraica</option><option>Tijuca</option><option>Outro</option></select></label>
       <label id="cCidL" hidden>Cidade<select id="cCid"><option>São Paulo</option><option>Bauru</option><option>Brusque</option><option>Londrina</option><option>Belo Horizonte</option><option>Uberlândia</option><option>Brasília</option></select></label>
       <label>Data do jogo<input id="cData" type="date"></label>
@@ -402,8 +409,24 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
       <label class="full">Observação<input id="cObs"></label>
       <div class="full"><a class="btn sm wa" id="cWa" target="_blank" rel="noopener" hidden>Enviar convite pelo WhatsApp</a></div>
     </div>
-    <datalist id="dlAdv"></datalist>
     <div class="ft"><button type="button" class="btn" id="cCancel">Cancelar</button><button class="btn pri" type="submit">Salvar convite</button></div>
+  </form>
+</div>
+<div class="ov" id="ovJ" role="dialog" aria-modal="true" aria-labelledby="jT">
+  <form class="dlg" id="formJ">
+    <h3 id="jT">Abrir jogo no link</h3>
+    <div class="f">
+      <label>Mando<select id="jMando"><option value="Casa">Jogo em casa</option><option value="Fora">Jogo fora de casa</option></select></label>
+      <label>Rodada<select id="jRod"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select></label>
+      <label>Turno<select id="jTur"><option>Turno</option><option>Returno</option></select></label>
+      <label>Adversário<select id="jAdv" class="advsel" required></select></label>
+      <label id="jLocL">Local<select id="jLoc"><option>Hebraica</option><option>Tijuca</option><option>Outro</option></select></label>
+      <label id="jCidL" hidden>Cidade<select id="jCid"><option>São Paulo</option><option>Bauru</option><option>Brusque</option><option>Londrina</option><option>Belo Horizonte</option><option>Uberlândia</option><option>Brasília</option></select></label>
+      <label>Data do jogo<input id="jData" type="date"></label>
+      <label>Horário<input id="jHora" type="time"></label>
+      <label class="full">Limite de convidados por pessoa<input id="jLim" inputmode="numeric" value="4"></label>
+    </div>
+    <div class="ft"><button type="button" class="btn" id="jCancel">Cancelar</button><button class="btn pri" type="submit">Salvar</button></div>
   </form>
 </div>
 <div class="ov" id="ovDel" role="dialog" aria-modal="true">
@@ -424,7 +447,10 @@ const parse=s=>{s=String(s??"").trim().replace(/[R$\s]/g,"");if(!s)return null;i
 const fmtIn=n=>n==null?"":String(n).replace(".",",");
 const totOf=it=>(Number(it.valor)||0)*(it.qtd==null||it.qtd===""?1:Number(it.qtd)||0)+(Number(it.extra)||0);
 const SAL=["Salários elenco","Salários CT"];const ehSal=m=>SAL.includes(m);
-const VIA="Viagens Superliga",PLANO="__plano",CTV="__ct",CONV="__conv";let convites=[],convCol=null,convMando="Casa",convEdit=null;const VCAT=[["pExtra","Passagens extra"],["pCbv","Passagens CBV"],["traslado","Traslado"],["alimentacao","Alimentação"],["hospedagem","Hospedagem"]];
+const CLUBES=["Sesc Flamengo","Londrina Vôlei","Minas","Osasco","Praia Clube","Mackenzie","Sesc Bauru","Paulistano Barueri","Brasília","Pinheiros","Brusque"];
+document.querySelectorAll(".advsel").forEach(x=>x.innerHTML=`<option value="">— escolha o clube —</option>`+CLUBES.map(c=>`<option>${c}</option>`).join(""));
+function selAdv(id,v){const x=document.getElementById(id);if(v&&![...x.options].some(o=>o.value===v))x.add(new Option(v,v));x.value=v||""}
+const VIA="Viagens Superliga",PLANO="__plano",CTV="__ct",CONV="__conv";let convites=[],convCol=null,convMando="Casa",convEdit=null,linkCfg={aberto:false,jogos:[]},linkDoc=null,convPor="",jEdit=null;const VCAT=[["pExtra","Passagens extra"],["pCbv","Passagens CBV"],["traslado","Traslado"],["alimentacao","Alimentação"],["hospedagem","Hospedagem"]];
 const VTXT=[["vRod","rodada"],["vTur","turno"],["vCid","cidade"],["vSit","situacao"],["vAdv","adversario"],["vGin","ginasio"],["vJData","jogoData"],["vJHora","jogoHora"],["vTransp","transporte"],["vPess","pessoas"],["vPExtQ","pExtraQtd"],["vIda","ida"],["vIdaH","idaHora"],["vIdaI","idaInfo"],["vVol","volta"],["vVolH","voltaHora"],["vVolI","voltaInfo"],["vTrN","trNome"],["vTrC","trCnpj"],["vTrR","trResp"],["vTrT","trTel"],["vTrM","trMail"],["vTrE","trEnd"],["vHoN","hoNome"],["vHoT","hoTel"],["vHoE","hoEnd"],["vAlN","alNome"],["vAlT","alTel"],["vAlE","alEnd"],["vAgN","agNome"],["vAgT","agTel"],["vAgE","agEnd"]];const VDEF={vRod:"1",vTur:"Turno",vCid:"São Paulo",vSit:"Planejada"};
 const fmtCnpj=v=>{const d=soDig(v).slice(0,14);return d.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2")};
 const waNum=t=>{let d=soDig(t);if(!d)return"";if(!(d.startsWith("55")&&d.length>=12))d="55"+d.replace(/^0+/,"");return d};
@@ -470,29 +496,36 @@ function prodRodadas(its,rowH){const ks=[...new Set(its.map(rodKey))].sort((a,b)
     return `<div class="sub rodsub"><span>${lab}<small>${l.length} ite${l.length===1?"m":"ns"}</small></span><span class="num">${brl(sub)}</span></div>`+l.map(rowH).join("")}).join("")}
 function prodResumo(its){const c=its.filter(conta);const jogos=[...new Set(c.filter(i=>i.rodada).map(rodKey))];const porJ=c.filter(i=>i.rodada).reduce((a,i)=>a+totOf(i),0),ger=c.filter(i=>!i.rodada).reduce((a,i)=>a+totOf(i),0);
   return `<div class="salres"><div><b class="num">${brl(porJ+ger)}</b><span>total da produção</span></div><div><b class="num">${brl(porJ)}</b><span>custos por rodada</span></div><div><b class="num">${jogos.length}</b><span>rodada${jogos.length===1?"":"s"} com custo</span></div><div><b class="num">${brl(jogos.length?porJ/jogos.length:0)}</b><span>média por rodada</span></div><div><b class="num">${brl(ger)}</b><span>custos gerais</span></div></div>`}
-const SITC={"Pendente":"p","Enviado":"e","Confirmado":"c","Compareceu":"ok","Não compareceu":"n","Recusou":"n"};
+const SITC={"Pré-cadastrado":"p","Pendente":"p","Enviado":"e","Confirmado":"c","Compareceu":"ok","Não compareceu":"n","Recusou":"n"};
 const jogoKey=c=>(c.turno==="Returno"?100:0)+(Number(c.rodada)||0);
 const localConv=c=>c.mando==="Fora"?(c.cidade||""):(c.local||"");
 const msgConv=c=>{const j=c.mando==="Fora"?`${c.adversario||"adversário"} x Fluminense`:`Fluminense x ${c.adversario||"adversário"}`;const q=Number(c.qtd)||1;
   return `Olá${c.nome?", "+c.nome.split(" ")[0]:""}! O Fluminense Vôlei Feminino tem o prazer de convidar você para o jogo ${j}, pela ${c.rodada}ª rodada da Superliga (${String(c.turno||"").toLowerCase()})`+(c.data?`, em ${dBR(c.data)}${c.hora?" às "+c.hora:""}`:"")+(localConv(c)?`, ${c.mando==="Fora"?"em":"no ginásio"} ${localConv(c)}`:"")+`. São ${q} convite${q>1?"s":""} em seu nome. Por favor, confirme sua presença respondendo esta mensagem.`};
-function convitesH(){const l=convites.filter(c=>(c.mando||"Casa")===convMando);const soma=f=>l.filter(f).reduce((a,c)=>a+(Number(c.qtd)||0),0);
-  const abas=`<div class="cvabas" role="tablist">${[["Casa","Jogos em casa"],["Fora","Jogos fora de casa"]].map(([k,t])=>`<button type="button" role="tab" aria-selected="${convMando===k}" class="cvaba${convMando===k?" on":""}" data-mando="${k}">${t}<span>${convites.filter(c=>(c.mando||"Casa")===k).reduce((a,c)=>a+(Number(c.qtd)||0),0)}</span></button>`).join("")}</div>`;
-  const res=`<div class="salres"><div><b class="num">${soma(()=>true)}</b><span>convites</span></div><div><b class="num">${l.length}</b><span>convidados</span></div><div><b class="num">${soma(c=>c.situacao==="Confirmado"||c.situacao==="Compareceu")}</b><span>confirmados</span></div><div><b class="num">${soma(c=>c.situacao==="Compareceu")}</b><span>compareceram</span></div><div><b class="num">${soma(c=>!c.situacao||c.situacao==="Pendente"||c.situacao==="Enviado")}</b><span>aguardando resposta</span></div></div>`;
+const LINK_CONV=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"convite.html";
+function painelLink(){const js=(linkCfg.jogos||[]).filter(j=>(j.mando||"Casa")===convMando);const url=LINK_CONV();
+  return `<section class="cvlink"><div class="cvlink-h"><div><b>Link para atletas e comissão técnica</b><span>Sem login nem senha: cada pessoa escolhe o próprio nome, confirma a data de nascimento e cadastra os convidados. Ninguém vê a lista dos outros.</span></div><label class="cvsw"><input type="checkbox" id="lkAberto" ${linkCfg.aberto?"checked":""} ${podeAdm()?"":"disabled"}> ${linkCfg.aberto?"Aberto":"Fechado"}</label></div>
+    <div class="cvlink-u"><input readonly value="${esc(url)}" aria-label="Link de inscrição" onclick="this.select()"><button type="button" class="btn sm" data-lkcopia>Copiar</button><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Cadastre aqui os seus convidados para os jogos do Vôlei Feminino Fluminense (escolha o seu nome e confirme a sua data de nascimento): "+url)}">Enviar no WhatsApp</a></div>
+    <div class="cvlink-j"><span>Jogos ${convMando==="Casa"?"em casa":"fora de casa"} abertos no link:</span>${js.length?js.map(j=>`<span class="cvchip">R${esc(j.rodada)} ${j.turno==="Returno"?"returno":"turno"} · ${esc(j.adversario||"")}${j.data?" · "+dBR(j.data):""} · até ${esc(j.limite||4)}/pessoa${podeAdm()?`<button type="button" data-lked="${esc(j.chave)}" aria-label="Editar jogo">✎</button><button type="button" data-lkdel="${esc(j.chave)}" aria-label="Tirar do link">✕</button>`:""}</span>`).join(""):`<em>nenhum</em>`}${podeAdm()?`<button type="button" class="btn sm" data-lknovo>+ Abrir jogo no link</button>`:""}</div></section>`}
+const podeAdm=()=>canW;
+function convitesH(){const l0=convites.filter(c=>(c.mando||"Casa")===convMando);const pors=[...new Set(l0.map(c=>c.convidadoPor).filter(Boolean))].sort();if(convPor&&!pors.includes(convPor))convPor="";const l=l0.filter(c=>!convPor||c.convidadoPor===convPor);const soma=f=>l.filter(f).reduce((a,c)=>a+(Number(c.qtd)||0),0);
+  let abas=`<div class="cvabas" role="tablist">${[["Casa","Jogos em casa"],["Fora","Jogos fora de casa"]].map(([k,t])=>`<button type="button" role="tab" aria-selected="${convMando===k}" class="cvaba${convMando===k?" on":""}" data-mando="${k}">${t}<span>${convites.filter(c=>(c.mando||"Casa")===k).reduce((a,c)=>a+(Number(c.qtd)||0),0)}</span></button>`).join("")}</div>`;
+  const res=`<div class="salres"><div><b class="num">${soma(()=>true)}</b><span>convites</span></div><div><b class="num">${l.length}</b><span>convidados</span></div><div><b class="num">${soma(c=>c.situacao==="Confirmado"||c.situacao==="Compareceu")}</b><span>confirmados</span></div><div><b class="num">${soma(c=>c.situacao==="Compareceu")}</b><span>compareceram</span></div><div><b class="num">${soma(c=>!c.situacao||c.situacao==="Pendente"||c.situacao==="Enviado"||c.situacao==="Pré-cadastrado")}</b><span>aguardando resposta</span></div></div>`;
+  const filt=pors.length?`<label class="cvfil">Cadastrado por <select id="cvPor"><option value="">Todos</option>${pors.map(p=>`<option ${p===convPor?"selected":""}>${esc(p)}</option>`).join("")}</select></label>`:"";
+  abas+=painelLink()+filt;
   if(!l.length)return abas+`<div class="empty">Nenhum convite para ${convMando==="Casa"?"jogos em casa":"jogos fora de casa"} ainda. Use <b>+ Novo convite</b>.</div>`;
   const ks=[...new Set(l.map(jogoKey))].sort((a,b)=>a-b);
   return abas+res+ks.map(k=>{const g=l.filter(c=>jogoKey(c)===k).sort((a,b)=>(a.categoria||"").localeCompare(b.categoria||"")||(a.nome||"").localeCompare(b.nome||""));const c0=g.find(c=>c.adversario)||g[0];
     const q=g.reduce((a,c)=>a+(Number(c.qtd)||0),0);
     return `<section class="grp"><h2><span>Rodada ${k%100} · ${k>=100?"Returno":"Turno"}${c0.adversario?` · ${convMando==="Casa"?"Flu x "+esc(c0.adversario):esc(c0.adversario)+" x Flu"}`:""}<small class="cvsub">${[c0.data?dBR(c0.data)+(c0.hora?" às "+esc(c0.hora):""):"",esc(localConv(c0))].filter(Boolean).join(" · ")}</small></span><span class="cvh"><span class="num">${q} convite${q===1?"":"s"}</span><button type="button" class="btn sm" data-cvlista="${k}">Lista para portaria</button></span></h2>
-      <table class="plano cvt"><thead><tr><th>Convidado</th><th>Categoria</th><th>Qtd</th><th>Situação</th><th>Contato</th><th></th></tr></thead><tbody>${g.map(c=>{const wl=waLink(c.telefone,msgConv(c));return `<tr><td><b>${esc(c.nome)}</b>${c.convidadoPor?`<small class="cvsub">por ${esc(c.convidadoPor)}</small>`:""}${c.obs?`<small class="cvsub">${esc(c.obs)}</small>`:""}</td><td>${esc(c.categoria||"")}</td><td class="num">${esc(String(c.qtd||1))}</td><td><select class="cvsit s-${SITC[c.situacao||"Pendente"]}" data-cvsit="${esc(c.id)}" aria-label="Situação de ${esc(c.nome)}" ${canW?"":"disabled"}>${Object.keys(SITC).map(x=>`<option ${x===(c.situacao||"Pendente")?"selected":""}>${x}</option>`).join("")}</select></td><td>${wl?`<a class="btn sm wa" href="${esc(wl)}" target="_blank" rel="noopener">WhatsApp</a>`:c.telefone?esc(c.telefone):""}${c.email?`<small class="cvsub"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></small>`:""}</td><td class="cvact"><button class="ic" type="button" data-cved="${esc(c.id)}" aria-label="Editar">✎</button><button class="ic" type="button" data-cvdel="${esc(c.id)}" aria-label="Excluir">✕</button></td></tr>`}).join("")}</tbody></table></section>`}).join("")}
+      <table class="plano cvt"><thead><tr><th>Convidado</th><th>Categoria</th><th>Qtd</th><th>Situação</th><th>Contato</th><th></th></tr></thead><tbody>${g.map(c=>{const wl=waLink(c.telefone,msgConv(c));return `<tr><td><b>${esc(c.nome)}</b>${c.convidadoPor?`<small class="cvsub">por ${esc(c.convidadoPor)}${c.vinculoTipo?` (${esc(c.vinculoTipo==="Atleta"?"atleta":"CT")})`:""}${c.origem==="link"?" · pelo link":""}</small>`:""}${c.documento?`<small class="cvsub">CPF ${esc(fmtCpf(c.documento))}</small>`:""}${c.obs?`<small class="cvsub">${esc(c.obs)}</small>`:""}</td><td>${esc(c.categoria||"")}</td><td class="num">${esc(String(c.qtd||1))}</td><td><select class="cvsit s-${SITC[c.situacao||"Pendente"]}" data-cvsit="${esc(c.id)}" aria-label="Situação de ${esc(c.nome)}" ${canW?"":"disabled"}>${Object.keys(SITC).map(x=>`<option ${x===(c.situacao||"Pendente")?"selected":""}>${x}</option>`).join("")}</select></td><td>${wl?`<a class="btn sm wa" href="${esc(wl)}" target="_blank" rel="noopener">WhatsApp</a>`:c.telefone?esc(c.telefone):""}${c.email?`<small class="cvsub"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></small>`:""}</td><td class="cvact"><button class="ic" type="button" data-cved="${esc(c.id)}" aria-label="Editar">✎</button><button class="ic" type="button" data-cvdel="${esc(c.id)}" aria-label="Excluir">✕</button></td></tr>`}).join("")}</tbody></table></section>`}).join("")}
 function ultimoJogo(m){const u=convites.filter(x=>(x.mando||"Casa")===m).sort((a,b)=>(b.criadoEm||"").localeCompare(a.criadoEm||""))[0];return u?{mando:m,rodada:u.rodada,turno:u.turno,adversario:u.adversario,local:u.local,cidade:u.cidade,data:u.data,hora:u.hora}:{mando:m}}
 function cLocVis(){const f=$("cMando").value==="Fora";$("cLocL").hidden=f;$("cCidL").hidden=!f}
 function cWa(){const c=convForm();const l=waLink(c.telefone,msgConv(c));$("cWa").hidden=!l;if(l)$("cWa").href=l}
 function convForm(){return{mando:$("cMando").value,rodada:Number($("cRod").value),turno:$("cTur").value,adversario:$("cAdv").value.trim(),local:$("cMando").value==="Casa"?$("cLoc").value:"",cidade:$("cMando").value==="Fora"?$("cCid").value:"",data:$("cData").value||null,hora:$("cHora").value||"",nome:$("cNome").value.trim(),telefone:$("cTel").value.trim(),email:$("cMail").value.trim(),documento:$("cDoc").value.trim(),qtd:Math.max(1,Number(soDig($("cQtd").value))||1),categoria:$("cCat").value,convidadoPor:$("cPor").value.trim(),situacao:$("cSit").value,obs:$("cObs").value.trim()}}
 function abrirConv(c){if(!canW){toast("Seu acesso é só de leitura");return}convEdit=c?c.id:null;$("cT").textContent=c?"Editar convite":"Novo convite";
   const base=c||ultimoJogo(convMando);
-  $("cMando").value=base.mando||"Casa";$("cRod").value=String(base.rodada||1);$("cTur").value=base.turno||"Turno";$("cAdv").value=base.adversario||"";$("cLoc").value=base.local||ativo||"Hebraica";$("cCid").value=base.cidade||"São Paulo";$("cData").value=base.data||"";$("cHora").value=base.hora||"";
+  $("cMando").value=base.mando||"Casa";$("cRod").value=String(base.rodada||1);$("cTur").value=base.turno||"Turno";selAdv("cAdv",base.adversario);$("cLoc").value=base.local||ativo||"Hebraica";$("cCid").value=base.cidade||"São Paulo";$("cData").value=base.data||"";$("cHora").value=base.hora||"";
   $("cNome").value=c?.nome||"";$("cTel").value=c?.telefone||"";$("cMail").value=c?.email||"";$("cDoc").value=c?.documento||"";$("cQtd").value=String(c?.qtd||1);$("cCat").value=c?.categoria||"Patrocinador";$("cPor").value=c?.convidadoPor||"";$("cSit").value=c?.situacao||"Pendente";$("cObs").value=c?.obs||"";
-  $("dlAdv").innerHTML=[...new Set(convites.map(x=>x.adversario).concat(items.map(i=>i.via?.adversario)).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join("");
   cLocVis();cWa();$("ovC").classList.add("show");setTimeout(()=>$("cNome").focus(),50)}
 async function salvaConv(id,d){if(local||!convCol){if(id)convites=convites.map(c=>c.id===id?{...d,id}:c);else convites.push({...d,id:"c"+Date.now()});render();return true}
   try{id?await convCol.doc(id).set(d):await convCol.add(d);return true}catch{toast("Não foi possível salvar o convite");return false}}
@@ -608,7 +641,7 @@ function abrir(it){editId=it?it.id:null;$("dlgT").textContent=it?"Editar subitem
   fotoAtual=fotoOk(it?.foto)?it.foto:"";mostraFoto();if(!fotoAtual&&it&&FOTOS_PADRAO[normN(it.subitem)])$("sFotoV").innerHTML=`<img src="${FOTOS_PADRAO[normN(it.subitem)]}" alt="Foto">`;
   $("sApe").value=it?.apelido||"";$("sAlt").value=it?.altura||"";$("sPeso").value=it?.peso||"";$("sRg").value=it?.rg||"";$("sOrg").value=it?.orgaoRg||"";
   $("sPlano").value=it?.plano||"";$("sCart").value=it?.carteira||"";$("sCartVal").value=it?.carteiraVal||"";
-  const vv=it?.via||{};VTXT.forEach(([id,k])=>$(id).value=vv[k]!=null&&vv[k]!==""?String(vv[k]):(VDEF[id]||""));
+  const vv=it?.via||{};VTXT.forEach(([id,k])=>{if(id==="vAdv")selAdv(id,vv[k]);else $(id).value=vv[k]!=null&&vv[k]!==""?String(vv[k]):(VDEF[id]||"")});
   [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>$(id).value=fmtIn(vv[k]));
   cenVis();delete $("sFun").dataset.v;prev();waForm();if($("fMacro").value===VIA)$("dlgT").textContent=it?"Viagem: "+it.subitem:"Nova viagem";else if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
 function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("prodBox").hidden=m!==PJ;$("pTur").disabled=!$("pRod").value;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;
@@ -629,7 +662,7 @@ function prev(){if($("fMacro").value===VIA){const t=vSoma();$("vTot").value=brl(
 $("novo").onclick=()=>filtro===CONV?abrirConv(null):abrir(null);
 $("cancel").onclick=()=>$("ov").classList.remove("show");
 $("delNo").onclick=()=>$("ovDel").classList.remove("show");
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("ov").classList.remove("show");$("ovC").classList.remove("show");$("ovDel").classList.remove("show")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("ov").classList.remove("show");$("ovC").classList.remove("show");$("ovJ").classList.remove("show");$("ovDel").classList.remove("show")}});
 
 $("form").addEventListener("submit",async e=>{e.preventDefault();
   const d={macro:$("fMacro").value,subitem:$("fSub").value.trim(),detalhe:$("fDet").value.trim(),qtd:parse($("fQtd").value),valor:parse($("fVal").value)??0,obs:$("fObs").value.trim(),cenario:$("fMacro").value===PJ&&$("fCen").value?$("fCen").value:null,atualizado:new Date().toISOString()};
@@ -735,12 +768,26 @@ async function importarCadastro(file){
   if(local||!col)render();
   toast(er?`${ok} importados, ${er} com erro`:`${ok} cadastros importados`);filtro="Salários elenco";render()}
 let fotoAtual="",fotoPara=null,ultimaRod={};
-$("cMando").addEventListener("change",()=>{if(!convEdit){const b=ultimoJogo($("cMando").value);$("cRod").value=String(b.rodada||1);$("cTur").value=b.turno||"Turno";$("cAdv").value=b.adversario||"";$("cData").value=b.data||"";$("cHora").value=b.hora||"";if(b.local)$("cLoc").value=b.local;if(b.cidade)$("cCid").value=b.cidade}cLocVis();cWa()});
+$("cMando").addEventListener("change",()=>{if(!convEdit){const b=ultimoJogo($("cMando").value);$("cRod").value=String(b.rodada||1);$("cTur").value=b.turno||"Turno";selAdv("cAdv",b.adversario);$("cData").value=b.data||"";$("cHora").value=b.hora||"";if(b.local)$("cLoc").value=b.local;if(b.cidade)$("cCid").value=b.cidade}cLocVis();cWa()});
 ["cRod","cTur","cAdv","cLoc","cCid","cData","cHora","cNome","cTel","cQtd"].forEach(id=>{$(id).addEventListener("input",cWa);$(id).addEventListener("change",cWa)});
 $("cCancel").onclick=()=>$("ovC").classList.remove("show");
 $("formC").addEventListener("submit",async e=>{e.preventDefault();const d=convForm();if(!d.nome){$("cNome").focus();return}const old=convEdit&&convites.find(c=>c.id===convEdit);
   const doc={...(old?Object.fromEntries(Object.entries(old).filter(([k])=>k!=="id")):{criadoEm:new Date().toISOString(),autor:me||null}),...d,atualizado:new Date().toISOString()};
   if(await salvaConv(convEdit,doc)){convMando=d.mando;$("ovC").classList.remove("show");toast(convEdit?"Convite atualizado":"Convite salvo");if(local||!convCol)render()}});
+async function salvaLink(){if(local||!db){render();return}try{await db.doc("config/convite_link").set(linkCfg)}catch{toast("Não foi possível salvar a configuração do link")}}
+function jLocVis(){const f=$("jMando").value==="Fora";$("jLocL").hidden=f;$("jCidL").hidden=!f}
+$("jMando").addEventListener("change",jLocVis);$("jCancel").onclick=()=>$("ovJ").classList.remove("show");
+function abrirJogoLink(j){jEdit=j?j.chave:null;$("jT").textContent=j?"Editar jogo do link":"Abrir jogo no link";$("jMando").value=j?.mando||convMando;$("jRod").value=String(j?.rodada||1);$("jTur").value=j?.turno||"Turno";selAdv("jAdv",j?.adversario);$("jLoc").value=j?.local||ativo||"Hebraica";$("jCid").value=j?.cidade||"São Paulo";$("jData").value=j?.data||"";$("jHora").value=j?.hora||"";$("jLim").value=String(j?.limite||4);jLocVis();$("ovJ").classList.add("show");setTimeout(()=>$("jAdv").focus(),50)}
+$("formJ").addEventListener("submit",async e=>{e.preventDefault();const m=$("jMando").value,r=Number($("jRod").value),t=$("jTur").value;const chave=`${m}-${t==="Returno"?"R":"T"}-${r}`;
+  if(!$("jAdv").value.trim()){$("jAdv").focus();return}
+  const j={chave,mando:m,rodada:r,turno:t,adversario:$("jAdv").value.trim(),local:m==="Casa"?$("jLoc").value:"",cidade:m==="Fora"?$("jCid").value:"",data:$("jData").value||"",hora:$("jHora").value||"",limite:Math.max(1,Number(soDig($("jLim").value))||4)};
+  const outros=(linkCfg.jogos||[]).filter(x=>x.chave!==chave&&x.chave!==jEdit);linkCfg={...linkCfg,jogos:outros.concat([j]).sort((a,b)=>a.chave.localeCompare(b.chave))};
+  $("ovJ").classList.remove("show");await salvaLink();render()});
+$("lista").addEventListener("change",async e=>{if(e.target.id==="cvPor"){convPor=e.target.value;render()}if(e.target.id==="lkAberto"){linkCfg={...linkCfg,aberto:e.target.checked};await salvaLink();render()}});
+$("lista").addEventListener("click",async e=>{if(e.target.closest("[data-lkcopia]")){try{await navigator.clipboard.writeText(LINK_CONV());toast("Link copiado")}catch{toast("Copie o link no campo ao lado")}return}
+  if(e.target.closest("[data-lknovo]")){abrirJogoLink(null);return}
+  const le=e.target.closest("[data-lked]");if(le){abrirJogoLink((linkCfg.jogos||[]).find(j=>j.chave===le.dataset.lked));return}
+  const ld=e.target.closest("[data-lkdel]");if(ld){if(!confirm("Tirar este jogo do link? Os convidados já cadastrados continuam na lista."))return;linkCfg={...linkCfg,jogos:(linkCfg.jogos||[]).filter(j=>j.chave!==ld.dataset.lkdel)};await salvaLink();render();return}});
 $("lista").addEventListener("click",async e=>{const ab=e.target.closest("[data-mando]");if(ab){convMando=ab.dataset.mando;render();return}
   const ed=e.target.closest("[data-cved]");if(ed){abrirConv(convites.find(c=>c.id===ed.dataset.cved));return}
   const lp=e.target.closest("[data-cvlista]");if(lp){exportaPortaria(Number(lp.dataset.cvlista));return}
@@ -770,6 +817,7 @@ render();
   $("bImp").hidden=!canW;
   if(!db){local=true;$("status").textContent="Modo local: os dados não ficam salvos nesta visualização.";return}
   col=db.collection("itens");cfg=db.doc("config/geral");
+  linkDoc=db.doc("config/convite_link");linkDoc.onSnapshot(sn=>{linkCfg=sn.exists?{aberto:!!sn.data().aberto,jogos:sn.data().jogos||[]}:{aberto:false,jogos:[]};if(filtro===CONV)render()},()=>{});
   convCol=db.collection("convites");convCol.onSnapshot(sn=>{convites=sn.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   cfg.onSnapshot(sn=>{const c=sn.exists&&sn.data().cenario;if(c&&CEN.includes(c)&&c!==ativo){ativo=c;render()}},()=>{});
   const t=setTimeout(()=>{$("status").textContent="Não consegui carregar os dados ainda…"},10000);

@@ -166,3 +166,101 @@ from (values
 ('pt-06',4,null,'Convidado jogos treino',1105)
 ) as v(id,m,c,s,o)
 on conflict (colecao, id) do nothing;
+
+-- 7. Link de convites (atletas e CT, sem login)
+-- e enviar os próprios convidados, que ficam vinculados a ele(a). Não pede login nem senha:
+-- a pessoa escolhe o próprio nome na lista e confirma com a data de nascimento.
+
+drop function if exists public.convite_identificar(text,text);
+drop function if exists public.convite_enviar(text,text,text,jsonb);
+drop function if exists public.convite_pessoa(text,text);
+
+create or replace function public.convite_pessoa(p_pid text, p_nasc text)
+returns table (pid text, nome text, tipo text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  return query
+    select x.id,
+           coalesce(nullif(x.data->>'apelido',''), x.data->>'subitem'),
+           case when x.data->>'macro' = 'Salários elenco' then 'Atleta' else 'Comissão técnica' end
+    from public.docs x
+    where x.colecao = 'itens' and x.id = p_pid
+      and x.data->>'macro' in ('Salários elenco','Salários CT')
+      and (coalesce(x.data->>'nascimento','') = '' or x.data->>'nascimento' = coalesce(p_nasc,''))
+    limit 1;
+end $$;
+
+create or replace function public.convite_nomes()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', x.id,
+           'nome', x.data->>'subitem',
+           'apelido', coalesce(x.data->>'apelido',''),
+           'camisa', coalesce(x.data->>'camisa',''),
+           'tipo', case when x.data->>'macro' = 'Salários elenco' then 'Atleta' else 'Comissão técnica' end)
+         order by x.data->>'macro' desc, nullif(x.data->>'camisa','')::int nulls last, x.data->>'subitem'), '[]'::jsonb)
+  from public.docs x
+  where x.colecao = 'itens' and x.data->>'macro' in ('Salários elenco','Salários CT')
+    and (select coalesce((data->>'aberto')::boolean,false) from public.docs where colecao='config' and id='convite_link')
+$$;
+
+revoke all on function public.convite_pessoa(text,text) from public, anon, authenticated;
+
+create or replace function public.convite_jogos()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce((select data->'jogos' from public.docs
+                   where colecao = 'config' and id = 'convite_link'
+                     and coalesce((data->>'aberto')::boolean, false)), '[]'::jsonb)
+$$;
+
+create or replace function public.convite_identificar(p_pid text, p_nasc text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare r record; j jsonb := '[]'::jsonb; g jsonb; usados int;
+begin
+  select * into r from public.convite_pessoa(p_pid, p_nasc);
+  if r.pid is null then return null; end if;
+  for g in select * from jsonb_array_elements(public.convite_jogos()) loop
+    select count(*) into usados from public.docs
+      where colecao = 'convites' and data->>'vinculoId' = r.pid and data->>'jogoChave' = g->>'chave';
+    j := j || jsonb_build_array(g || jsonb_build_object('usados', usados));
+  end loop;
+  return jsonb_build_object('nome', split_part(r.nome,' ',1) || case when position(' ' in r.nome) > 0 then ' ' || split_part(r.nome,' ',2) else '' end,
+                            'tipo', r.tipo, 'jogos', j);
+end $$;
+
+create or replace function public.convite_enviar(p_pid text, p_nasc text, p_jogo text, p_convidados jsonb)
+returns int language plpgsql volatile security definer set search_path = public as $$
+declare r record; jogo jsonb; g jsonb; n int := 0; usados int; lim int;
+begin
+  select * into r from public.convite_pessoa(p_pid, p_nasc);
+  if r.pid is null then raise exception 'IDENTIFICACAO'; end if;
+  select j into jogo from jsonb_array_elements(public.convite_jogos()) j where j->>'chave' = p_jogo limit 1;
+  if jogo is null then raise exception 'JOGO_FECHADO'; end if;
+  if jsonb_typeof(p_convidados) <> 'array' or jsonb_array_length(p_convidados) < 1 or jsonb_array_length(p_convidados) > 30 then raise exception 'LISTA'; end if;
+  lim := coalesce(nullif(jogo->>'limite','')::int, 4);
+  select count(*) into usados from public.docs where colecao = 'convites' and data->>'vinculoId' = r.pid and data->>'jogoChave' = p_jogo;
+  if usados + jsonb_array_length(p_convidados) > lim then raise exception 'LIMITE'; end if;
+  for g in select * from jsonb_array_elements(p_convidados) loop
+    if length(trim(coalesce(g->>'nome',''))) < 3 then continue; end if;
+    insert into public.docs (colecao, id, data, atualizado_por) values ('convites', gen_random_uuid()::text, jsonb_build_object(
+      'mando', jogo->>'mando', 'rodada', nullif(jogo->>'rodada','')::int, 'turno', jogo->>'turno', 'adversario', jogo->>'adversario',
+      'local', jogo->>'local', 'cidade', jogo->>'cidade', 'data', jogo->>'data', 'hora', jogo->>'hora', 'jogoChave', p_jogo,
+      'nome', left(trim(g->>'nome'),120), 'documento', left(regexp_replace(coalesce(g->>'cpf',''),'\D','','g'),11),
+      'telefone', left(trim(coalesce(g->>'telefone','')),30), 'email', left(lower(trim(coalesce(g->>'email',''))),120),
+      'qtd', 1, 'categoria', case when r.tipo = 'Atleta' then 'Convidado de atleta' else 'Convidado da CT' end,
+      'convidadoPor', r.nome, 'vinculoId', r.pid, 'vinculoTipo', r.tipo,
+      'situacao', 'Pré-cadastrado', 'origem', 'link',
+      'criadoEm', to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"')), null);
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+revoke all on function public.convite_jogos() from public;
+revoke all on function public.convite_nomes() from public;
+grant execute on function public.convite_nomes() to anon, authenticated;
+revoke all on function public.convite_identificar(text,text) from public;
+revoke all on function public.convite_enviar(text,text,text,jsonb) from public;
+grant execute on function public.convite_jogos() to anon, authenticated;
+grant execute on function public.convite_identificar(text,text) to anon, authenticated;
+grant execute on function public.convite_enviar(text,text,text,jsonb) to anon, authenticated;
