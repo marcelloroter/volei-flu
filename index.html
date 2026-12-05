@@ -664,6 +664,10 @@ $("sNasc").addEventListener("change",()=>{const a=idadeDe($("sNasc").value);$("s
 function prev(){if($("fMacro").value===VIA){const t=vSoma();$("vTot").value=brl(t);$("fTot").textContent=brl(t);return}if(ehSal($("fMacro").value)){const mm=(parse($("sClt").value)||0)+(parse($("sImg").value)||0),me=parse($("sMes").value)??0;$("sTotM").value=brl(mm);$("sTotT").value=brl(mm*me);$("fTot").textContent=brl(mm*me);return}
   $("fTot").textContent=brl((parse($("fVal").value)||0)*(parse($("fQtd").value)??1))}
 ["fQtd","fVal","sClt","sImg","sMes","vPExt","vPCbv","vTras","vAlim","vHosp"].forEach(id=>$(id).addEventListener("input",prev));
+// remove os itens-modelo antigos de salários (sem valores), que não fazem mais sentido com as fichas
+let limpou=false;function limpaModelos(){if(limpou||!canW||local||!col)return;const ids=["s24","s25","s26","s27","s28"];
+  const lixo=items.filter(i=>ids.includes(i.id)&&!(Number(i.valor)||Number(i.clt)||Number(i.imagem))&&!i.cpf);if(!lixo.length)return;limpou=true;
+  lixo.forEach(i=>col.doc(i.id).delete().catch(()=>{}))}
 $("hConv").onclick=()=>{filtro=CONV;render();window.scrollTo({top:$("lista").offsetTop-80,behavior:"smooth"})};
 $("novo").onclick=()=>filtro===CONV?abrirConv(null):abrir(null);
 $("cancel").onclick=()=>$("ov").classList.remove("show");
@@ -828,7 +832,7 @@ render();
   cfg.onSnapshot(sn=>{const c=sn.exists&&sn.data().cenario;if(c&&CEN.includes(c)&&c!==ativo){ativo=c;render()}},()=>{});
   const t=setTimeout(()=>{$("status").textContent="Não consegui carregar os dados ainda…"},10000);
   col.onSnapshot(snap=>{if(!(snap.metadata&&snap.metadata.fromCache)){clearTimeout(t);$("status").textContent="Sincronizado · salvo automaticamente"}
-    items=snap.docs.map(d=>({...d.data(),id:d.id}));resolveNames();const ids=new Set(items.map(i=>i.id));for(const id of [...sel])if(!ids.has(id))sel.delete(id);render()},
+    items=snap.docs.map(d=>({...d.data(),id:d.id}));resolveNames();limpaModelos();const ids=new Set(items.map(i=>i.id));for(const id of [...sel])if(!ids.has(id))sel.delete(id);render()},
     err=>{clearTimeout(t);$("status").textContent="Não foi possível carregar os dados."});
 })();
 }
