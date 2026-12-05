@@ -477,7 +477,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");cle
 
 const soDig=v=>String(v??"").replace(/\D/g,"");
 const normN=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
-const FOTOS_PADRAO={"aline segato maestri":"fotos/aline-segato-maestri.jpg"};
+const FOTOS_PADRAO={"aline segato maestri":"fotos/aline-segato-maestri.jpg","victoria resmini martini":"fotos/victoria-resmini-martini.jpg"};
 const iniciais=n=>{const w=String(n||"").split(/\s+/).filter(x=>x&&!["de","da","do","das","dos","e"].includes(x.toLowerCase()));return((w[0]||"")[0]||"")+(w.length>1?w[w.length-1][0]:"")};
 function recorteRetrato(img){const W=img.naturalWidth,H=img.naturalHeight;
   if(H/W<1.2)return null;
