@@ -245,7 +245,7 @@ begin
     insert into public.docs (colecao, id, data, atualizado_por) values ('convites', gen_random_uuid()::text, jsonb_build_object(
       'mando', jogo->>'mando', 'rodada', nullif(jogo->>'rodada','')::int, 'turno', jogo->>'turno', 'adversario', jogo->>'adversario',
       'local', jogo->>'local', 'cidade', jogo->>'cidade', 'data', jogo->>'data', 'hora', jogo->>'hora', 'jogoChave', p_jogo,
-      'nome', left(trim(g->>'nome'),120), 'documento', left(regexp_replace(coalesce(g->>'cpf',''),'\D','','g'),11),
+      'nome', left(trim(g->>'nome'),120), 'documento', left(case when coalesce(g->>'cpf','') ~ '[A-Za-z]' then upper(trim(g->>'cpf')) else regexp_replace(coalesce(g->>'cpf',''),'\D','','g') end,30),
       'telefone', left(trim(coalesce(g->>'telefone','')),30), 'email', left(lower(trim(coalesce(g->>'email',''))),120),
       'qtd', 1, 'categoria', case when r.tipo = 'Atleta' then 'Convidado de atleta' else 'Convidado da CT' end,
       'convidadoPor', r.nome, 'vinculoId', r.pid, 'vinculoTipo', r.tipo,

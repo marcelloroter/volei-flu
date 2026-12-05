@@ -13,6 +13,7 @@
 <style>
 :root{--gr:#7a1631;--grs:#f6e9ed;--vd:#0e6b47;--vds:#e3f1ea;--ink:#231a1d;--mute:#6f6468;--line:#e7dfe1;--bg:#faf8f7;--card:#fff;--err:#a3242f}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,sans-serif}
 .faixa{height:6px;background:linear-gradient(90deg,var(--gr) 0 33.3%,#fff 33.3% 66.6%,var(--vd) 66.6%)}
 main{max-width:620px;margin:0 auto;padding:28px 18px 60px}
@@ -50,6 +51,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--vd);outline-off
 .ok .sel{width:56px;height:56px;border-radius:50%;background:var(--vds);color:var(--vd);display:grid;place-items:center;margin:0 auto 10px;font-size:28px}
 .ok ul{text-align:left;margin:12px auto;max-width:360px;padding-left:20px}
 .erroc input{border-color:var(--err)}
+.semcpf{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;cursor:pointer}.semcpf input{width:20px;height:20px;accent-color:var(--gr);padding:0}
 footer{text-align:center;color:var(--mute);font-size:12.5px;margin-top:24px}
 @media (max-width:520px){.g2{grid-template-columns:1fr}}
 </style>
@@ -137,24 +139,27 @@ function mostraJogos(){$("passo1").hidden=true;$("passo2").hidden=false;$("passo
 function resta(){return Math.max(0,(+jogo.limite||4)-(+jogo.usados||0))}
 function linha(n){return `<div class="conv" data-n="${n}"><h3>Convidado ${n+1}</h3>${n?`<button type="button" class="tira" data-tira>Remover</button>`:""}<div class="g2">
   <label class="full">Nome completo<input name="nome" autocomplete="off" required></label>
-  <label>CPF<input name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off" required></label>
+  <label class="lcpf">CPF<input name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></label>
+  <label class="lpas" hidden>Passaporte ou documento<input name="pas" maxlength="30" placeholder="opcional" autocomplete="off"></label>
+  <label class="semcpf full"><input type="checkbox" name="semcpf"> Não possui CPF (estrangeiro)</label>
   <label>Telefone<input name="telefone" type="tel" inputmode="tel" placeholder="opcional" autocomplete="off"></label>
   <label class="full">E-mail<input name="email" type="email" autocomplete="off" placeholder="opcional"></label></div></div>`}
 function renumera(){[...$("lista").children].forEach((c,i)=>c.querySelector("h3").textContent="Convidado "+(i+1));$("bMais").hidden=$("lista").children.length>=resta()}
 function abreConv(){$("passo4").hidden=false;msg("m4","");$("lista").innerHTML=linha(0);
-  $("cAjuda").textContent=`Preencha nome e CPF de cada convidado (até ${resta()} para este jogo). Telefone e e-mail são opcionais.`;renumera();
+  $("cAjuda").textContent=`Preencha nome completo e CPF de cada convidado (até ${resta()} para este jogo). Para estrangeiros, marque "Não possui CPF". Telefone e e-mail são opcionais.`;renumera();
   setTimeout(()=>$("passo4").scrollIntoView({behavior:"smooth",block:"start"}),50)}
 $("bMais").onclick=()=>{if($("lista").children.length>=resta())return;$("lista").insertAdjacentHTML("beforeend",linha($("lista").children.length));renumera();$("lista").lastElementChild.querySelector("input").focus()};
 $("lista").addEventListener("click",e=>{if(e.target.closest("[data-tira]")){e.target.closest(".conv").remove();renumera()}});
+$("lista").addEventListener("change",e=>{if(e.target.name!=="semcpf")return;const c=e.target.closest(".conv"),sem=e.target.checked;c.querySelector(".lcpf").hidden=sem;c.querySelector(".lpas").hidden=!sem;c.querySelector(".lcpf").classList.remove("erroc");(sem?c.querySelector("[name=pas]"):c.querySelector("[name=cpf]")).focus()});
 $("lista").addEventListener("input",e=>{if(e.target.name==="cpf")e.target.value=fmtCpf(e.target.value);e.target.closest("label").classList.remove("erroc")});
 $("fConv").addEventListener("submit",async e=>{e.preventDefault();msg("m4","");
-  const cs=[...$("lista").children].map(c=>{const g=k=>c.querySelector(`[name=${k}]`);return{el:c,g,nome:g("nome").value.trim(),cpf:dig(g("cpf").value),telefone:g("telefone").value.trim(),email:g("email").value.trim()}});
+  const cs=[...$("lista").children].map(c=>{const g=k=>c.querySelector(`[name=${k}]`);return{el:c,g,nome:g("nome").value.trim(),sem:g("semcpf").checked,cpf:g("semcpf").checked?g("pas").value.trim().toUpperCase():dig(g("cpf").value),telefone:g("telefone").value.trim(),email:g("email").value.trim()}});
   let erro=null;for(const c of cs){const marca=(k,t)=>{c.g(k).closest("label").classList.add("erroc");if(!erro){erro=t;c.g(k).focus()}};
     if(c.nome.split(/\s+/).length<2)marca("nome","Escreva o nome completo de cada convidado.");
-    if(!cpfOk(c.cpf))marca("cpf","Confira o CPF dos convidados.");
+    if(!c.sem&&!cpfOk(c.cpf))marca("cpf",c.cpf?"Confira o CPF do convidado.":"Informe o CPF ou marque \"Não possui CPF\".");
     if(c.telefone&&dig(c.telefone).length<10)marca("telefone","Confira o telefone: use o DDD.");
     if(c.email&&!/^\S+@\S+\.\S+$/.test(c.email))marca("email","Confira o e-mail informado.")}
-  const rep=cs.map(c=>c.cpf).filter((x,i,a)=>a.indexOf(x)!==i);if(!erro&&rep.length)erro="Há CPF repetido na lista.";
+  const rep=cs.map(c=>c.cpf).filter((x,i,a)=>x&&a.indexOf(x)!==i);if(!erro&&rep.length)erro="Há documento repetido na lista.";
   if(erro){msg("m4",erro);return}
   $("bEnv").disabled=true;$("bEnv").textContent="Enviando…";
   const r=await sb.rpc("convite_enviar",{p_pid:quem.pid,p_nasc:quem.nasc,p_jogo:jogo.chave,p_convidados:cs.map(({nome,cpf,telefone,email})=>({nome,cpf,telefone,email}))});
