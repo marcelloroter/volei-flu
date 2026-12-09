@@ -259,3 +259,19 @@ revoke all on function public.convite_enviar(text,text,text,jsonb) from public;
 grant execute on function public.convite_jogos() to anon, authenticated;
 grant execute on function public.convite_identificar(text,text) to anon, authenticated;
 grant execute on function public.convite_enviar(text,text,text,jsonb) to anon, authenticated;
+
+-- 8. Anexos das despesas (nota fiscal eletrônica e comprovante de pagamento)
+-- Bucket privado "midias": só quem tem acesso ao painel vê; editores e admins enviam e removem.
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('midias', 'midias', false, 20971520)
+on conflict (id) do update set public = false, file_size_limit = 20971520;
+
+drop policy if exists "midias: ler" on storage.objects;
+create policy "midias: ler" on storage.objects for select to authenticated
+  using (bucket_id = 'midias' and public.pode_ler());
+drop policy if exists "midias: enviar" on storage.objects;
+create policy "midias: enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'midias' and public.pode_escrever());
+drop policy if exists "midias: remover" on storage.objects;
+create policy "midias: remover" on storage.objects for delete to authenticated
+  using (bucket_id = 'midias' and public.pode_escrever());
