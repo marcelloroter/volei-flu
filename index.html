@@ -310,7 +310,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
     <div class="f">
       <label class="full">Macro<select id="fMacro"></select></label>
       <label class="full" id="fCenL">Cenário (ginásio)<select id="fCen"><option value="">Custo fixo (independe do ginásio)</option><option>Hebraica</option><option>Tijuca</option></select></label>
-      <label class="full"><span id="fSubL">Subitem</span><input id="fSub" required></label>
+      <label class="full"><span id="fSubL">Subitem</span><select id="fAtl" aria-label="Nome da atleta" hidden></select><input id="fSub" required></label>
       <div class="full sal" id="salBox" hidden>
         <div class="f">
           <p class="full vsec">Identificação</p>
@@ -687,9 +687,13 @@ function abrir(it){editId=it?it.id:null;anxAtual={nf:[...(it?.anexos?.nf||[])],c
   const vv=it?.via||{};VTXT.forEach(([id,k])=>{if(id==="vAdv")selAdv(id,vv[k]);else $(id).value=vv[k]!=null&&vv[k]!==""?String(vv[k]):(VDEF[id]||"")});
   [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>$(id).value=fmtIn(vv[k]));
   cenVis();delete $("sFun").dataset.v;prev();waForm();if($("fMacro").value===VIA)$("dlgT").textContent=it?"Viagem: "+it.subitem:"Nova viagem";else if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
-function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("prodBox").hidden=m!==PJ;$("pTur").disabled=!$("pRod").value;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":m==="Transferências internacionais"?"Nome da atleta":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;const ti=m==="Transferências internacionais";$("fDetT").textContent=ti?"Federação":"Detalhe";$("fDet").hidden=ti;$("fFed").hidden=!ti;if(ti){const fv=$("fDet").value.trim();$("fFed").innerHTML=`<option value="">— selecione —</option>`+(fv&&!FEDS.includes(fv)?[...FEDS,fv]:FEDS).map(f=>`<option>${esc(f)}</option>`).join("");$("fFed").value=fv}
+function atlVis(ti){const s=$("fAtl"),f=$("fSub");s.hidden=!ti;s.required=ti;if(!ti){f.hidden=false;return}
+  const v=f.value.trim(),ns=[...new Set(items.filter(i=>i.macro==="Salários elenco"&&i.subitem).map(i=>i.subitem.trim()))].sort((a,b)=>a.localeCompare(b,"pt-BR")),ac=ns.find(n=>normN(n)===normN(v));
+  s.innerHTML=`<option value="">— selecione —</option>`+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")+`<option value="__outra">Outra (digitar)</option>`;
+  s.value=!v?"":ac||"__outra";f.hidden=s.value!=="__outra";f.required=!f.hidden}
+function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("prodBox").hidden=m!==PJ;$("pTur").disabled=!$("pRod").value;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":m==="Transferências internacionais"?"Nome da atleta":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;const ti=m==="Transferências internacionais";$("fDetT").textContent=ti?"Federação":"Detalhe";atlVis(ti);$("fDet").hidden=ti;$("fFed").hidden=!ti;if(ti){const fv=$("fDet").value.trim();$("fFed").innerHTML=`<option value="">— selecione —</option>`+(fv&&!FEDS.includes(fv)?[...FEDS,fv]:FEDS).map(f=>`<option>${esc(f)}</option>`).join("");$("fFed").value=fv}
   if(sl){const el=m==="Salários elenco";$("sFunT").textContent=el?"Posição":"Função";$("sCamL").hidden=!el;document.querySelectorAll(".soEl").forEach(x=>x.hidden=!el);const cur=$("sFun").dataset.v||$("sFun").value;$("sFun").innerHTML=`<option value="">— a definir —</option>`+FUNCOES[m].map(f=>`<option>${esc(f)}</option>`).join("");if(!cur||FUNCOES[m].includes(cur))$("sFun").value=cur||"";else if(cur&&cur!=="Outra"){$("sFun").value="Outra";$("sFunO").value=cur}funVis()}prev()}
-$("fMacro").addEventListener("change",cenVis);$("fFed").addEventListener("change",()=>{$("fDet").value=$("fFed").value});
+$("fMacro").addEventListener("change",cenVis);$("fAtl").addEventListener("change",()=>{const o=$("fAtl").value==="__outra",f=$("fSub");f.value=o?"":$("fAtl").value;f.hidden=!o;f.required=o;if(o)f.focus()});$("fFed").addEventListener("change",()=>{$("fDet").value=$("fFed").value});
 $("pRod").addEventListener("change",()=>{$("pTur").disabled=!$("pRod").value});
 function waForm(){const v={};VTXT.forEach(([id,k])=>v[k]=$(id).value.trim());const l=waLink(v.trTel,waMsgTr(v));$("vTrW").hidden=!l;if(l)$("vTrW").href=l}
 ["vTrT","vTrR","vCid","vRod","vTur","vIda","vIdaH","vVol","vVolH","vPess"].forEach(id=>{$(id).addEventListener("input",waForm);$(id).addEventListener("change",waForm)});
