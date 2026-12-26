@@ -394,7 +394,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
           <label class="full">Contato / observação<input id="vAgE"></label>
         </div>
       </div>
-      <label class="full" id="fDetL">Detalhe<input id="fDet" placeholder="Fornecedor, especificação…"></label>
+      <label class="full" id="fDetL"><span id="fDetT">Detalhe</span><input id="fDet" placeholder="Fornecedor, especificação…"></label>
       <label id="fQtdL">Quantidade<input id="fQtd" inputmode="decimal" placeholder="1"></label>
       <label id="fValL">Valor unitário (R$)<input id="fVal" inputmode="decimal" placeholder="0,00"></label>
       <div class="full anx"><p class="vsub">Documentos da despesa</p>
@@ -687,7 +687,7 @@ function abrir(it){editId=it?it.id:null;anxAtual={nf:[...(it?.anexos?.nf||[])],c
   const vv=it?.via||{};VTXT.forEach(([id,k])=>{if(id==="vAdv")selAdv(id,vv[k]);else $(id).value=vv[k]!=null&&vv[k]!==""?String(vv[k]):(VDEF[id]||"")});
   [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>$(id).value=fmtIn(vv[k]));
   cenVis();delete $("sFun").dataset.v;prev();waForm();if($("fMacro").value===VIA)$("dlgT").textContent=it?"Viagem: "+it.subitem:"Nova viagem";else if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
-function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("prodBox").hidden=m!==PJ;$("pTur").disabled=!$("pRod").value;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":m==="Transferências internacionais"?"Nome da atleta":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;
+function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("prodBox").hidden=m!==PJ;$("pTur").disabled=!$("pRod").value;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":m==="Transferências internacionais"?"Nome da atleta":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;const ti=m==="Transferências internacionais";$("fDetT").textContent=ti?"Federação":"Detalhe";$("fDet").placeholder=ti?"FIVB, federação nacional…":"Fornecedor, especificação…";
   if(sl){const el=m==="Salários elenco";$("sFunT").textContent=el?"Posição":"Função";$("sCamL").hidden=!el;document.querySelectorAll(".soEl").forEach(x=>x.hidden=!el);const cur=$("sFun").dataset.v||$("sFun").value;$("sFun").innerHTML=`<option value="">— a definir —</option>`+FUNCOES[m].map(f=>`<option>${esc(f)}</option>`).join("");if(!cur||FUNCOES[m].includes(cur))$("sFun").value=cur||"";else if(cur&&cur!=="Outra"){$("sFun").value="Outra";$("sFunO").value=cur}funVis()}prev()}
 $("fMacro").addEventListener("change",cenVis);
 $("pRod").addEventListener("change",()=>{$("pTur").disabled=!$("pRod").value});
