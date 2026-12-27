@@ -1,5 +1,5 @@
 -- =====================================================================
--- Painel de Custos · Vôlei Feminino Fluminense 2027/28
+-- Painel de Custos · Vôlei Feminino Fluminense 2026/27
 -- Rode este arquivo INTEIRO no Supabase: SQL Editor > New query > colar > Run
 -- =====================================================================
 
