@@ -514,11 +514,11 @@ const parse=s=>{s=String(s??"").trim().replace(/[R$\s]/g,"");if(!s)return null;i
 const fmtIn=n=>n==null?"":String(n).replace(".",",");
 const qtdOf=it=>ehPreco(it)&&jogosL().length?nJogosDe(it):it.qtd==null||it.qtd===""?1:Number(it.qtd)||0;
 const totOf=it=>(Number(it.valor)||0)*qtdOf(it)+(Number(it.extra)||0)+dec13(it);
-// Vínculo da atleta: CLT (carteira + imagem, com 13º igual a um mês de CLT) ou Bolsa (valor único, sem 13º).
+// Vínculo da atleta: CLT (carteira + imagem, com 13º igual a um mês de CLT) ou Bolsa (valor único, sem 13º). O 13º vale também para a comissão técnica com CLT.
 const BOLSISTAS=["betina varnier zarth","victoria resmini martini"];
 const vincDe=i=>i.macro!=="Salários elenco"?"CLT":i.vinculo||(BOLSISTAS.includes(normN(i.subitem))?"Bolsa":"CLT");
 const ehBolsa=i=>vincDe(i)==="Bolsa",cltDe=i=>ehBolsa(i)?0:Number(i.clt)||0,imgDe=i=>ehBolsa(i)?0:Number(i.imagem)||0;
-const dec13=i=>i.macro==="Salários elenco"&&!ehBolsa(i)&&Number(i.qtd)?cltDe(i):0;
+const dec13=i=>(i.macro==="Salários elenco"||i.macro==="Salários CT")&&!ehBolsa(i)&&Number(i.qtd)?cltDe(i):0;
 let elAba="CLT";const naAba=i=>filtro!=="Salários elenco"||!!$("q").value.trim()||vincDe(i)===elAba;
 const SAL=["Salários elenco","Salários CT"];const ehSal=m=>SAL.includes(m);
 const CLUBES=["Sesc Flamengo","Londrina Vôlei","Minas","Osasco","Praia Clube","Mackenzie","Sesc Bauru","Paulistano Barueri","Brasília","Pinheiros","Brusque"];
@@ -676,7 +676,7 @@ function viagensH(its){
 function abasH(){const e=items.filter(i=>i.macro==="Salários elenco"),q=!!$("q").value.trim();
   return `<div class="vtabs" role="tablist" aria-label="Vínculo das atletas">${["CLT","Bolsa"].map(v=>{const l=e.filter(i=>vincDe(i)===v),on=!q&&elAba===v;return `<button type="button" role="tab" aria-selected="${on}" class="${on?"on":""}" data-ab="${v}"><b>${v}</b><span>${l.length} atleta${l.length===1?"":"s"} · ${brl(l.reduce((a,i)=>a+totOf(i),0))}</span></button>`}).join("")}</div>`}
 function salResH(its,m){const el=m==="Salários elenco",sm=f=>its.reduce((a,i)=>a+f(i),0),c=(v,t)=>`<div><b class="num">${v}</b><span>${t}</span></div>`,bol=its.filter(ehBolsa),so=el&&its.length&&bol.length===its.length;
-  return `<div class="salres">${c(brl(sm(i=>Number(i.valor)||0)),so?"bolsas por mês":"folha mensal")}${c(brl(sm(totOf)),"custo na temporada")}${so?"":c(brl(sm(cltDe)),"mensal CLT")+c(brl(sm(imgDe)),"mensal imagem")+(el?c(brl(sm(dec13)),"13º salário (CLT)"):"")+(bol.length?c(brl(bol.reduce((a,i)=>a+(Number(i.valor)||0),0)),"mensal bolsa"):"")}${c(its.length,el?(so?"bolsistas":"atletas"):"profissionais")}</div>`}
+  return `<div class="salres">${c(brl(sm(i=>Number(i.valor)||0)),so?"bolsas por mês":"folha mensal")}${c(brl(sm(totOf)),"custo na temporada")}${so?"":c(brl(sm(cltDe)),"mensal CLT")+c(brl(sm(imgDe)),"mensal imagem")+c(brl(sm(dec13)),"13º salário (CLT)")+(bol.length?c(brl(bol.reduce((a,i)=>a+(Number(i.valor)||0),0)),"mensal bolsa"):"")}${c(its.length,el?(so?"bolsistas":"atletas"):"profissionais")}</div>`}
 function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT"];
   if(!its.length)return `<div class="empty">Ninguém cadastrado ainda. Use <b>+ Novo subitem</b> ou <b>Importar cadastro</b>.</div>`;
   const l=[...its].sort(el?(a,b)=>(Number(a.camisa)||999)-(Number(b.camisa)||999)||a.subitem.localeCompare(b.subitem):(a,b)=>((F.indexOf(a.funcao)+1||99)-(F.indexOf(b.funcao)+1||99))||(a.funcao||"").localeCompare(b.funcao||"")||a.subitem.localeCompare(b.subitem));
@@ -810,7 +810,7 @@ $("sNasc").addEventListener("change",()=>{const a=idadeDe($("sNasc").value);$("s
 ["sIni","sFim"].forEach(id=>$(id).addEventListener("change",()=>{const m=mesesEntre($("sIni").value,$("sFim").value);if(m)$("sMes").value=m;prev()}));
 const formBolsa=()=>$("fMacro").value==="Salários elenco"&&$("sVin").value==="Bolsa";
 $("sVin").addEventListener("change",()=>{const b=formBolsa();if(b&&!$("sBol").value){const t=(parse($("sClt").value)||0)+(parse($("sImg").value)||0);if(t)$("sBol").value=fmtIn(t)}prev()});
-function prev(){if(formPreco()){$("fTot").textContent=brl(parse($("fVal").value)||0)+" por jogo";return}if($("fMacro").value===VIA){const t=vSoma();$("vTot").value=brl(t);$("fTot").textContent=brl(t);return}if(ehSal($("fMacro").value)){const b=formBolsa(),clt=parse($("sClt").value)||0,mm=b?parse($("sBol").value)||0:clt+(parse($("sImg").value)||0),me=parse($("sMes").value)??0,el=$("fMacro").value==="Salários elenco",d3=el&&!b&&me?clt:0;$("sCltL").hidden=$("sImgL").hidden=b;$("sBolL").hidden=!b;$("s13L").hidden=!el||b;$("s13").value=brl(d3);$("sTotM").value=brl(mm);$("sTotT").value=brl(mm*me+d3);$("fTot").textContent=brl(mm*me+d3);return}
+function prev(){if(formPreco()){$("fTot").textContent=brl(parse($("fVal").value)||0)+" por jogo";return}if($("fMacro").value===VIA){const t=vSoma();$("vTot").value=brl(t);$("fTot").textContent=brl(t);return}if(ehSal($("fMacro").value)){const b=formBolsa(),clt=parse($("sClt").value)||0,mm=b?parse($("sBol").value)||0:clt+(parse($("sImg").value)||0),me=parse($("sMes").value)??0,d3=!b&&me?clt:0;$("sCltL").hidden=$("sImgL").hidden=b;$("sBolL").hidden=!b;$("s13L").hidden=b;$("s13").value=brl(d3);$("sTotM").value=brl(mm);$("sTotT").value=brl(mm*me+d3);$("fTot").textContent=brl(mm*me+d3);return}
   $("fTot").textContent=brl((parse($("fVal").value)||0)*(parse($("fQtd").value)??1))}
 ["fQtd","fVal","sClt","sImg","sBol","sMes","vPExt","vPCbv","vTras","vAlim","vHosp"].forEach(id=>$(id).addEventListener("input",prev));
 // remove os itens-modelo antigos de salários (sem valores), que não fazem mais sentido com as fichas
@@ -846,7 +846,7 @@ function compH(){
   $("ovT").querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===tAba));
   if(tAba==="g"){
     const G=[["Salários atletas",`CLT ${brl(at.reduce((a,i)=>a+cltDe(i)*(Number(i.qtd)||0),0))} + 13º ${brl(at.reduce((a,i)=>a+dec13(i),0))} + imagem ${brl(at.reduce((a,i)=>a+imgDe(i)*(Number(i.qtd)||0),0))} + bolsas ${brl(at.filter(ehBolsa).reduce((a,i)=>a+(Number(i.valor)||0)*(Number(i.qtd)||0),0))} · ${at.length} atleta${at.length===1?"":"s"}, mensal × meses de contrato`,de("Salários elenco"),"Salários elenco"],
-      ["Salários CT","Remuneração da comissão técnica × meses de contrato",de("Salários CT"),"Salários CT"],
+      ["Salários CT",`Remuneração da comissão técnica × meses de contrato, com 13º de ${brl(c.filter(i=>i.macro==="Salários CT").reduce((a,i)=>a+dec13(i),0))} para quem tem CLT`,de("Salários CT"),"Salários CT"],
       ["Hospedagem","Hotel de cada viagem",vs("hospedagem"),VIA],
       ["Passagens aéreas",`Passagens CBV ${brl(vs("pCbv"))} + extras ${brl(vs("pExtra"))}, de cada viagem`,vs("pCbv","pExtra"),VIA],
       ["Alimentação","Refeições nos hotéis e em viagem, nas rodadas fora de casa",vs("alimentacao"),VIA],
