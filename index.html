@@ -238,6 +238,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 @media(prefers-reduced-motion:reduce){.sb{transition:none}}
 .cen{margin:22px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .cen h3{margin:0 0 2px;font:400 19px/1.2 Jost,sans-serif}.cen p{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.pc-13{grid-column:1/-1;display:flex!important;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid var(--line);padding-top:8px}
 .vtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0 4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.vtabs button{border:0;background:none;border-radius:12px;padding:10px 14px;min-height:56px;cursor:pointer;display:grid;gap:1px;text-align:center;color:var(--mute)}.vtabs b{font:500 18px/1.2 Jost,sans-serif}.vtabs span{font-size:12.5px}.vtabs .on{background:var(--gr);color:light-dark(#fff,#1c181a)}
 .jform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end}.jform label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.cen select{border:1px solid var(--line);border-radius:12px;min-height:44px;padding:9px 12px;background:var(--card);color:var(--ink);width:100%}
 .rodsub span:first-child{flex-wrap:wrap;gap:0 8px}.rodsub>.num{flex:none}
@@ -380,7 +381,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
           <label id="sCltL">Valor mensal CLT (R$)<input id="sClt" inputmode="decimal" placeholder="0,00"></label>
           <label id="sImgL">Valor mensal imagem (R$)<input id="sImg" inputmode="decimal" placeholder="0,00"></label>
           <label class="full" id="sBolL" hidden>Valor mensal da bolsa (R$)<input id="sBol" inputmode="decimal" placeholder="0,00"></label>
-          <label class="full" id="s13L">13º salário (R$)<input id="s13" readonly tabindex="-1"></label>
+          <label class="full" id="s13L"><span id="s13T">13º salário (R$)</span><input id="s13" readonly tabindex="-1"></label>
           <label>Valor total mensal (R$)<input id="sTotM" readonly tabindex="-1"></label>
           <label class="full">Total da temporada (R$)<input id="sTotT" readonly tabindex="-1"></label>
           <p class="full vsec">Plano de saúde</p>
@@ -514,11 +515,13 @@ const parse=s=>{s=String(s??"").trim().replace(/[R$\s]/g,"");if(!s)return null;i
 const fmtIn=n=>n==null?"":String(n).replace(".",",");
 const qtdOf=it=>ehPreco(it)&&jogosL().length?nJogosDe(it):it.qtd==null||it.qtd===""?1:Number(it.qtd)||0;
 const totOf=it=>(Number(it.valor)||0)*qtdOf(it)+(Number(it.extra)||0)+dec13(it);
-// Vínculo da atleta: CLT (carteira + imagem, com 13º igual a um mês de CLT) ou Bolsa (valor único, sem 13º). O 13º vale também para a comissão técnica com CLT.
+// Vínculo da atleta: CLT (carteira + imagem, com 13º proporcional) ou Bolsa (valor único, sem 13º). O 13º vale também para a comissão técnica com CLT.
 const BOLSISTAS=["betina varnier zarth","victoria resmini martini"];
 const vincDe=i=>i.macro!=="Salários elenco"?"CLT":i.vinculo||(BOLSISTAS.includes(normN(i.subitem))?"Bolsa":"CLT");
 const ehBolsa=i=>vincDe(i)==="Bolsa",cltDe=i=>ehBolsa(i)?0:Number(i.clt)||0,imgDe=i=>ehBolsa(i)?0:Number(i.imagem)||0;
-const dec13=i=>(i.macro==="Salários elenco"||i.macro==="Salários CT")&&!ehBolsa(i)&&Number(i.qtd)?cltDe(i):0;
+// 13º proporcional: 1/12 do CLT mensal por mês de contrato, até 12/12.
+const av13=q=>Math.max(0,Math.min(12,Number(q)||0)),prop13=(clt,q)=>Math.round(clt*av13(q)/12*100)/100;
+const dec13=i=>(i.macro==="Salários elenco"||i.macro==="Salários CT")&&!ehBolsa(i)?prop13(cltDe(i),i.qtd):0;
 let elAba="CLT";const naAba=i=>filtro!=="Salários elenco"||!!$("q").value.trim()||vincDe(i)===elAba;
 const SAL=["Salários elenco","Salários CT"];const ehSal=m=>SAL.includes(m);
 const CLUBES=["Sesc Flamengo","Londrina Vôlei","Minas","Osasco","Praia Clube","Mackenzie","Sesc Bauru","Paulistano Barueri","Brasília","Pinheiros","Brusque"];
@@ -690,7 +693,7 @@ function pessoasH(its,m){const el=m==="Salários elenco",F=FUNCOES["Salários CT
       ${dados.length?`<dl class="pc-dados">${dados.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
       ${i.cpf||i.rg?`<dl class="pc-dados pc-doc">${i.cpf?`<div><dt>CPF</dt><dd>${esc(i.cpf)}</dd></div>`:""}${i.rg?`<div><dt>RG / documento</dt><dd>${esc(i.rg)}${i.orgaoRg?` · ${esc(i.orgaoRg)}`:""}</dd></div>`:""}</dl>`:""}
       ${i.telefone||i.email?`<div class="pc-ct">${i.telefone?`<a href="tel:${esc(soDig(i.telefone))}">${esc(i.telefone)}</a>`:""}${i.email?`<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`:""}</div>`:""}
-      <div class="pc-val${mm?"":" vazio"}">${mm?`<div><span>Mensal</span><b class="num">${brl(mm)}</b><small>${ehBolsa(i)?"Bolsa":`CLT ${brl(cltDe(i))} · imagem ${brl(imgDe(i))}`}</small></div><div><span>Temporada${Number(i.qtd)?` · ${esc(fmtIn(i.qtd))} meses${dec13(i)?" + 13º":""}`:""}</span><b class="num">${brl(totOf(i))}</b>${dec13(i)?`<small>13º ${brl(dec13(i))}</small>`:""}</div>`:`<span>Valores ainda não lançados</span>`}</div>
+      <div class="pc-val${mm?"":" vazio"}">${mm?`<div><span>Mensal</span><b class="num">${brl(mm)}</b><small>${ehBolsa(i)?"Bolsa":`CLT ${brl(cltDe(i))} · imagem ${brl(imgDe(i))}`}</small></div><div><span>Temporada${Number(i.qtd)?` · ${esc(fmtIn(i.qtd))} meses${dec13(i)?" + 13º":""}`:""}</span><b class="num">${brl(totOf(i))}</b></div>${dec13(i)?`<div class="pc-13"><span>13º salário · ${esc(fmtIn(av13(i.qtd)))}/12</span><b class="num">${brl(dec13(i))}</b></div>`:""}`:`<span>Valores ainda não lançados</span>`}</div>
       <div class="pc-act">${anxTag(i)}<button class="btn sm" type="button" data-ed="${esc(i.id)}">Editar</button><button class="ic" type="button" data-del="${esc(i.id)}" aria-label="Excluir ${esc(i.subitem)}">✕</button></div>
     </article>`}).join("")}</div>`}
 function render(){
@@ -810,7 +813,7 @@ $("sNasc").addEventListener("change",()=>{const a=idadeDe($("sNasc").value);$("s
 ["sIni","sFim"].forEach(id=>$(id).addEventListener("change",()=>{const m=mesesEntre($("sIni").value,$("sFim").value);if(m)$("sMes").value=m;prev()}));
 const formBolsa=()=>$("fMacro").value==="Salários elenco"&&$("sVin").value==="Bolsa";
 $("sVin").addEventListener("change",()=>{const b=formBolsa();if(b&&!$("sBol").value){const t=(parse($("sClt").value)||0)+(parse($("sImg").value)||0);if(t)$("sBol").value=fmtIn(t)}prev()});
-function prev(){if(formPreco()){$("fTot").textContent=brl(parse($("fVal").value)||0)+" por jogo";return}if($("fMacro").value===VIA){const t=vSoma();$("vTot").value=brl(t);$("fTot").textContent=brl(t);return}if(ehSal($("fMacro").value)){const b=formBolsa(),clt=parse($("sClt").value)||0,mm=b?parse($("sBol").value)||0:clt+(parse($("sImg").value)||0),me=parse($("sMes").value)??0,d3=!b&&me?clt:0;$("sCltL").hidden=$("sImgL").hidden=b;$("sBolL").hidden=!b;$("s13L").hidden=b;$("s13").value=brl(d3);$("sTotM").value=brl(mm);$("sTotT").value=brl(mm*me+d3);$("fTot").textContent=brl(mm*me+d3);return}
+function prev(){if(formPreco()){$("fTot").textContent=brl(parse($("fVal").value)||0)+" por jogo";return}if($("fMacro").value===VIA){const t=vSoma();$("vTot").value=brl(t);$("fTot").textContent=brl(t);return}if(ehSal($("fMacro").value)){const b=formBolsa(),clt=parse($("sClt").value)||0,mm=b?parse($("sBol").value)||0:clt+(parse($("sImg").value)||0),me=parse($("sMes").value)??0,d3=b?0:prop13(clt,me);$("s13T").textContent=me?`13º salário (R$) · ${fmtIn(av13(me))}/12 do CLT mensal`:"13º salário (R$)";$("sCltL").hidden=$("sImgL").hidden=b;$("sBolL").hidden=!b;$("s13L").hidden=b;$("s13").value=brl(d3);$("sTotM").value=brl(mm);$("sTotT").value=brl(mm*me+d3);$("fTot").textContent=brl(mm*me+d3);return}
   $("fTot").textContent=brl((parse($("fVal").value)||0)*(parse($("fQtd").value)??1))}
 ["fQtd","fVal","sClt","sImg","sBol","sMes","vPExt","vPCbv","vTras","vAlim","vHosp"].forEach(id=>$(id).addEventListener("input",prev));
 // remove os itens-modelo antigos de salários (sem valores), que não fazem mais sentido com as fichas
