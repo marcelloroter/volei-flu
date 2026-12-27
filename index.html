@@ -231,6 +231,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 @media(prefers-reduced-motion:reduce){.sb{transition:none}}
 .cen{margin:22px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .cen h3{margin:0 0 2px;font:400 19px/1.2 Jost,sans-serif}.cen p{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.jloc{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}.jloc label{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:500}.jloc select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);font:inherit}.jloc.falta select{border-color:#a3354f}.jloc small{color:var(--mute);font-size:12.5px}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
 .cc.on{border-color:var(--vd);background:var(--vds)}
@@ -309,7 +310,15 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
     <h3 id="dlgT">Novo subitem</h3>
     <div class="f">
       <label class="full">Macro<select id="fMacro"></select></label>
-      <label class="full" id="fCenL">Cenário (ginásio)<select id="fCen"><option value="">Custo fixo (independe do ginásio)</option><option>Hebraica</option><option>Tijuca</option></select></label>
+      <label class="full" id="fCenL">Local do jogo<select id="fCen"><option value="">Custo geral (não depende do ginásio)</option><option>Hebraica</option><option>Tijuca</option></select></label>
+      <div class="full sal" id="prodBox" hidden>
+        <div class="f">
+          <label>Rodada<select id="pRod"><option value="">Custo geral (sem rodada)</option><option value="1">Rodada 1</option><option value="2">Rodada 2</option><option value="3">Rodada 3</option><option value="4">Rodada 4</option><option value="5">Rodada 5</option><option value="6">Rodada 6</option><option value="7">Rodada 7</option><option value="8">Rodada 8</option><option value="9">Rodada 9</option><option value="10">Rodada 10</option><option value="11">Rodada 11</option></select></label>
+          <label>Turno<select id="pTur"><option>Turno</option><option>Returno</option></select></label>
+          <label class="full" id="pAdvL">Adversário<select id="pAdv" class="advsel"></select></label>
+          <p class="full ajuda" id="pInfo" style="margin:0"></p>
+        </div>
+      </div>
       <label class="full"><span id="fSubL">Subitem</span><select id="fAtl" aria-labelledby="fSubL" hidden></select><input id="fSub" required></label>
       <div class="full sal" id="salBox" hidden>
         <div class="f">
@@ -342,12 +351,6 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
           <label>Operadora<input id="sPlano" placeholder="Ex.: Unimed"></label>
           <label>Nº da carteira<input id="sCart" inputmode="numeric"></label>
           <label>Validade da carteira<input id="sCartVal" type="date"></label>
-        </div>
-      </div>
-      <div class="full sal" id="prodBox" hidden>
-        <div class="f">
-          <label>Rodada<select id="pRod"><option value="">Custo geral (sem rodada)</option><option value="1">Rodada 1</option><option value="2">Rodada 2</option><option value="3">Rodada 3</option><option value="4">Rodada 4</option><option value="5">Rodada 5</option><option value="6">Rodada 6</option><option value="7">Rodada 7</option><option value="8">Rodada 8</option><option value="9">Rodada 9</option><option value="10">Rodada 10</option><option value="11">Rodada 11</option></select></label>
-          <label>Turno<select id="pTur"><option>Turno</option><option>Returno</option></select></label>
         </div>
       </div>
       <div class="full sal" id="viaBox" hidden>
@@ -493,7 +496,15 @@ const mesesEntre=(a,b)=>{if(!a||!b)return null;const x=new Date(a+"T12:00"),y=ne
 const $=id=>document.getElementById(id);
 if(window.VERSAO_APP&&$("versaoPortao"))$("versaoPortao").textContent="Versão "+window.VERSAO_APP;
 const PJ="Custo de produção de jogos",CEN=["Hebraica","Tijuca"];let ativo="Hebraica",cfg=null;
-const conta=i=>!i.cenario||i.cenario===ativo;
+let jogosCfg={},jogosDoc=null;
+// Cada jogo em casa acontece em um só ginásio: o local vale por rodada, e só os custos dele entram na soma.
+const localDe=k=>{const l=jogosCfg[k]?.local;if(CEN.includes(l))return l;const cs=[...new Set(items.filter(i=>i.macro===PJ&&i.rodada&&i.cenario&&rodKey(i)===k).map(i=>i.cenario))];return cs.length===1?cs[0]:""};
+const advDe=k=>jogosCfg[k]?.adversario||[...convites,...(linkCfg.jogos||[])].find(c=>(c.mando||"Casa")==="Casa"&&c.adversario&&jogoKey(c)===k)?.adversario||"";
+const conta=i=>!i.cenario||i.cenario===((i.rodada&&localDe(rodKey(i)))||ativo);
+const selConta=()=>{const s=items.filter(i=>sel.has(i.id)),v=s.filter(conta);return v.length?v:s};
+async function salvaJogo(k,dados){const antes=jogosCfg;jogosCfg={...jogosCfg,[k]:{...jogosCfg[k],...dados}};render();if(!jogosDoc)return true;
+  try{const sn=await jogosDoc.get(),at=(sn.exists&&sn.data().jogos)||{};const novo={...at,[k]:{...at[k],...dados}};await jogosDoc.set({jogos:novo});jogosCfg=novo;render();return true}
+  catch{jogosCfg=antes;render();toast("Não foi possível salvar o local do jogo");return false}}
 let names={},me=null,usr=null,canW=true,items=[],db=null,col=null,filtro=null,sel=new Set(),editId=null,delId=null,local=false;
 
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2600)}
@@ -521,7 +532,9 @@ const rodKey=i=>i.rodada?(i.turno==="Returno"?100:0)+Number(i.rodada):0;
 function prodRodadas(its,rowH){const ks=[...new Set(its.map(rodKey))].sort((a,b)=>a-b);
   return ks.map(k=>{const l=its.filter(i=>rodKey(i)===k).sort((a,b)=>(a.cenario||"").localeCompare(b.cenario||"")||(a.ordem??0)-(b.ordem??0));const sub=l.filter(conta).reduce((a,i)=>a+totOf(i),0);
     const lab=k?`Rodada ${k%100} · ${k>=100?"Returno":"Turno"}`:"Custos gerais · sem rodada";
-    return `<div class="sub rodsub"><span>${lab}<small>${l.length} ite${l.length===1?"m":"ns"}</small></span><span class="num">${brl(sub)}</span></div>`+l.map(rowH).join("")}).join("")}
+    const loc=k?localDe(k):"",adv=k?advDe(k):"",fora=l.filter(i=>!conta(i)&&totOf(i)).length;
+    const cab=k?`<div class="jloc${loc?"":" falta"}"><label>Local do jogo<select data-loc="${k}" ${canW?"":"disabled"}>${loc?"":'<option value="">Escolha o local</option>'}${CEN.map(c=>`<option${c===loc?" selected":""}>${c}</option>`).join("")}</select></label>${fora?`<small>${fora} custo${fora===1?"":"s"} de outro ginásio fora da soma</small>`:""}</div>`:"";
+    return `<div class="sub rodsub"><span>${lab}${adv?" · x "+esc(adv):""}<small>${l.length} ite${l.length===1?"m":"ns"}</small></span><span class="num">${brl(sub)}</span></div>${cab}`+l.map(rowH).join("")}).join("")}
 function prodResumo(its){const c=its.filter(conta);const jogos=[...new Set(c.filter(i=>i.rodada).map(rodKey))];const porJ=c.filter(i=>i.rodada).reduce((a,i)=>a+totOf(i),0),ger=c.filter(i=>!i.rodada).reduce((a,i)=>a+totOf(i),0);
   return `<div class="salres"><div><b class="num">${brl(porJ+ger)}</b><span>total da produção</span></div><div><b class="num">${brl(porJ)}</b><span>custos por rodada</span></div><div><b class="num">${jogos.length}</b><span>rodada${jogos.length===1?"":"s"} com custo</span></div><div><b class="num">${brl(jogos.length?porJ/jogos.length:0)}</b><span>média por rodada</span></div><div><b class="num">${brl(ger)}</b><span>custos gerais</span></div></div>`}
 const SITC={"Pré-cadastrado":"p","Pendente":"p","Enviado":"e","Confirmado":"c","Compareceu":"ok","Não compareceu":"n","Recusou":"n"};
@@ -630,11 +643,10 @@ function render(){
       return `<section class="grp"><h2><span>${m==="Salários elenco"?"Atletas":"Comissão técnica"}</span><span class="num">${l.filter(i=>i.carteira).length} de ${l.length} com carteira</span></h2>${l.length?`<table class="plano"><thead><tr>${m==="Salários elenco"?"<th>Nº</th>":""}<th>Nome</th><th>${m==="Salários elenco"?"Posição":"Função"}</th><th>Operadora</th><th>Nº da carteira</th><th>Validade</th><th></th></tr></thead><tbody>${l.map(i=>`<tr>${m==="Salários elenco"?`<td>${esc(i.camisa||"")}</td>`:""}<td>${esc(i.subitem)}</td><td>${esc(i.funcao||"")}</td><td>${esc(i.plano||"")}</td><td class="num"><b>${esc(i.carteira||"—")}</b></td><td>${dBR(i.carteiraVal)}</td><td><button class="ic" data-ed="${esc(i.id)}" aria-label="Editar">✎</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">Cadastre as pessoas em ${esc(m)} para registrar a carteira.</div>`}</section>`};
     $("lista").innerHTML=`<p class="ajuda" style="margin:0 0 12px">Para incluir ou alterar a carteira, clique em ✎ (os dados ficam no cadastro da pessoa em Salários).</p>`+tab("Salários elenco")+tab("Salários CT");return}
   $("chips").hidden=!!filtro;
-  $("chips").innerHTML=por.map(p=>`<button class="chip${filtro===p.m?" on":""}" data-m="${esc(p.m)}"><div class="t"><i style="background:${p.c}"></i>${esc(p.m)}</div><div class="v num">${brl(p.v)}</div><div class="p">${p.n} subite${p.n===1?"m":"ns"}${p.m===PJ?" · "+ativo:""} · ${total?(p.v/total*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):0}%</div></button>`).join("");
-  const pj=items.filter(i=>i.macro===PJ),comum=pj.filter(i=>!i.cenario).reduce((a,i)=>a+totOf(i),0);
-  const cv=CEN.map(c=>{const l=pj.filter(i=>i.cenario===c);return{c,n:l.length,v:comum+l.reduce((a,i)=>a+totOf(i),0)}});
-  const d=cv[0].v-cv[1].v;
-  $("cen").innerHTML=(!filtro||filtro===PJ)?`<section class="cen"><h3>Produção de jogos · cenários</h3><p>Compare os ginásios. Só o cenário marcado entra no custo total da temporada.</p><div class="cgrid">${cv.map(x=>`<div class="cc${x.c===ativo?" on":""}"><div class="t">${esc(x.c)}${x.c===ativo?'<span class="tag">No total</span>':""}</div><div class="v num">${brl(x.v)}</div><small>${x.n} subite${x.n===1?"m":"ns"} do ginásio${comum?" + "+brl(comum)+" de custos fixos":""}</small>${x.c===ativo?"":`<button class="btn" data-cen="${esc(x.c)}">Usar no total</button>`}</div>`).join("")}</div>${d?`<div class="dif">${esc(d>0?"Tijuca":"Hebraica")} sai <b>${brl(Math.abs(d))}</b> mais barato.</div>`:""}</section>`:"";
+  $("chips").innerHTML=por.map(p=>`<button class="chip${filtro===p.m?" on":""}" data-m="${esc(p.m)}"><div class="t"><i style="background:${p.c}"></i>${esc(p.m)}</div><div class="v num">${brl(p.v)}</div><div class="p">${p.n} subite${p.n===1?"m":"ns"} · ${total?(p.v/total*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):0}%</div></button>`).join("");
+  const pj=items.filter(i=>i.macro===PJ),pjR=pj.filter(i=>i.rodada&&conta(i)&&totOf(i)),pjG=pj.filter(i=>!i.rodada&&i.cenario&&totOf(i));
+  const cv=CEN.map(c=>{const l=pjR.filter(i=>localDe(rodKey(i))===c),g=pjG.filter(i=>i.cenario===c);return{c,n:new Set(l.map(rodKey)).size,v:l.reduce((a,i)=>a+totOf(i),0),g:g.reduce((a,i)=>a+totOf(i),0)}});
+  $("cen").innerHTML=(!filtro||filtro===PJ)?`<section class="cen"><h3>Produção de jogos · por local</h3><p>Cada jogo soma só no ginásio em que foi realizado. O local é escolhido em cada rodada.</p><div class="cgrid">${cv.map(x=>`<div class="cc"><div class="t">${esc(x.c)}</div><div class="v num">${brl(x.v)}</div><small>${x.n} jogo${x.n===1?"":"s"} com custo</small></div>`).join("")}</div>${pjG.length?`<p style="margin-top:12px">Custos de ginásio lançados <b>sem rodada</b>: só os de ${esc(ativo)} entram no total.</p><div class="cgrid">${cv.map(x=>`<div class="cc${x.c===ativo?" on":""}"><div class="t">${esc(x.c)}${x.c===ativo?'<span class="tag">No total</span>':""}</div><div class="v num">${brl(x.g)}</div>${x.c===ativo?"":`<button class="btn" data-cen="${esc(x.c)}">Usar no total</button>`}</div>`).join("")}</div>`:""}</section>`:"";
   const rowH=i=>`<div class="row${sel.has(i.id)?" sel":""}${conta(i)?"":" off"}"><span class="ck"><input type="checkbox" data-id="${esc(i.id)}" ${sel.has(i.id)?"checked":""} aria-label="Selecionar"></span>
     <span class="nm"><b>${esc(i.subitem)}</b>${anxTag(i)}${i.via?`<span>${esc([i.via.ida?dBR(i.via.ida)+(i.via.volta?" a "+dBR(i.via.volta):""):"",...VCAT.filter(([k])=>Number(i.via[k])).map(([k,l])=>l+" "+brl(Number(i.via[k])))].filter(Boolean).join(" · "))}</span><span>${esc([i.via.trNome?"Traslado: "+[i.via.trNome,i.via.trTel,i.via.trEnd].filter(Boolean).join(", "):"",i.via.hoNome?"Hotel: "+[i.via.hoNome,i.via.hoTel,i.via.hoEnd].filter(Boolean).join(", "):""].filter(Boolean).join(" · "))}</span>`:""}${i.sal?`<span>${esc([i.funcao,i.camisa?"camisa "+i.camisa+(i.apelido?" ("+i.apelido+")":""):"",idadeDe(i.nascimento)!=null?idadeDe(i.nascimento)+" anos":"",i.inicio&&i.fim?dBR(i.inicio)+" a "+dBR(i.fim):""].filter(Boolean).join(" · "))}</span><span>${esc(["CLT "+brl(Number(i.clt)||0),"imagem "+brl(Number(i.imagem)||0),i.telefone,i.email].filter(Boolean).join(" · "))}</span>`:""}${i.detalhe?`<span>${esc(i.detalhe)}</span>`:""}${origTx(i)?`<span>${i.detalhe?" · ":""}Valor original: ${esc(origTx(i))}</span>`:""}${i.autor&&names[i.autor]?`<span> · por ${esc(names[i.autor])}</span>`:""}</span>
     <span class="q r num">${i.qtd==null||i.qtd===""?"1":esc(fmtIn(i.qtd))}</span><span class="u r num">${brl(Number(i.valor)||0)}</span>
@@ -657,7 +669,7 @@ function render(){
   }
   $("lista").innerHTML=html||`<div class="empty">Nenhum subitem encontrado.</div>`;
   const s=items.filter(i=>sel.has(i.id));
-  $("selN").textContent=`${s.length} selecionado${s.length===1?"":"s"}`;$("selT").textContent=brl(s.reduce((a,i)=>a+totOf(i),0));
+  $("selN").textContent=`${s.length} selecionado${s.length===1?"":"s"}`;$("selT").textContent=brl(selConta().reduce((a,i)=>a+totOf(i),0));
   $("exp").disabled=!s.length;
 }
 
@@ -689,7 +701,7 @@ function abrir(it){editId=it?it.id:null;anxAtual={nf:[...(it?.anexos?.nf||[])],c
   $("sPlano").value=it?.plano||"";$("sCart").value=it?.carteira||"";$("sCartVal").value=it?.carteiraVal||"";
   const vv=it?.via||{};VTXT.forEach(([id,k])=>{if(id==="vAdv")selAdv(id,vv[k]);else $(id).value=vv[k]!=null&&vv[k]!==""?String(vv[k]):(VDEF[id]||"")});
   [["vPExt","pExtra"],["vPCbv","pCbv"],["vTras","traslado"],["vAlim","alimentacao"],["vHosp","hospedagem"]].forEach(([id,k])=>$(id).value=fmtIn(vv[k]));
-  cenVis();delete $("sFun").dataset.v;prev();waForm();if($("fMacro").value===VIA)$("dlgT").textContent=it?"Viagem: "+it.subitem:"Nova viagem";else if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
+  cenVis();delete $("sFun").dataset.v;prev();waForm();pJogo(!it);if($("fMacro").value===VIA)$("dlgT").textContent=it?"Viagem: "+it.subitem:"Nova viagem";else if(ehSal($("fMacro").value))$("dlgT").textContent=it?"Editar cadastro":($("fMacro").value==="Salários elenco"?"Nova atleta":"Novo profissional");$("ov").classList.add("show");setTimeout(()=>$("fSub").focus(),50)}
 function agVis(co){const s=$("fAg"),f=$("fDet");s.hidden=!co;if(!co)return;const mp=new Map();
   items.filter(i=>i.macro===COM&&(i.detalhe||"").trim()).forEach(i=>{const n=i.detalhe.trim();if(!mp.has(normN(n)))mp.set(normN(n),n)});
   const l=[...mp.values()].sort((a,b)=>a.localeCompare(b,"pt-BR")),v=f.value.trim();
@@ -701,8 +713,12 @@ function atlVis(ti,co){const at=ti||co;const s=$("fAtl"),f=$("fSub");s.hidden=!a
   s.value=!v?"":ac||"__outra";f.hidden=s.value!=="__outra";f.required=!f.hidden}
 function cenVis(){const m=$("fMacro").value;$("fCenL").hidden=m!==PJ;const sl=ehSal(m);const vi=m===VIA;$("prodBox").hidden=m!==PJ;$("pTur").disabled=!$("pRod").value;$("salBox").hidden=!sl;$("viaBox").hidden=!vi;["fQtdL","fValL"].forEach(x=>$(x).hidden=sl||vi);$("fSubL").textContent=sl?"Nome":vi?"Descrição da viagem (opcional)":m==="Transferências internacionais"?"Nome da atleta":m===COM?"Atleta ou comissão técnica":"Subitem";$("fSub").required=!vi;$("fDetL").hidden=sl||vi;const ti=m==="Transferências internacionais",co=m===COM;$("fDetT").textContent=ti?"Federação":co?"Agência":"Detalhe";$("fDet").placeholder=co?"Nome da agência":"Fornecedor, especificação…";atlVis(ti,co);$("fMoeL").hidden=$("fOriL").hidden=!ti;$("fValT").textContent=ti?"Valor em real (R$)":"Valor unitário (R$)";$("fDet").hidden=ti;agVis(co);$("fFed").hidden=!ti;if(ti){const fv=$("fDet").value.trim();$("fFed").innerHTML=`<option value="">— selecione —</option>`+(fv&&!FEDS.includes(fv)?[...FEDS,fv]:FEDS).map(f=>`<option>${esc(f)}</option>`).join("");$("fFed").value=fv}
   if(sl){const el=m==="Salários elenco";$("sFunT").textContent=el?"Posição":"Função";$("sCamL").hidden=!el;document.querySelectorAll(".soEl").forEach(x=>x.hidden=!el);const cur=$("sFun").dataset.v||$("sFun").value;$("sFun").innerHTML=`<option value="">— a definir —</option>`+FUNCOES[m].map(f=>`<option>${esc(f)}</option>`).join("");if(!cur||FUNCOES[m].includes(cur))$("sFun").value=cur||"";else if(cur&&cur!=="Outra"){$("sFun").value="Outra";$("sFunO").value=cur}funVis()}prev()}
-$("fMacro").addEventListener("change",cenVis);$("fAtl").addEventListener("change",()=>{const o=$("fAtl").value==="__outra",f=$("fSub");f.value=o?"":$("fAtl").value;f.hidden=!o;f.required=o;if($("fMacro").value===COM&&!o&&!$("fDet").value.trim()){const u=items.filter(i=>i.macro===COM&&i.detalhe&&normN(i.subitem)===normN(f.value)).pop();if(u){$("fDet").value=u.detalhe;agVis(true)}}if(o)f.focus()});$("fAg").addEventListener("change",()=>{const o=$("fAg").value==="__outra",f=$("fDet");f.value=o?"":$("fAg").value;f.hidden=!o;if(o)f.focus()});$("fFed").addEventListener("change",()=>{$("fDet").value=$("fFed").value});
-$("pRod").addEventListener("change",()=>{$("pTur").disabled=!$("pRod").value});
+$("fMacro").addEventListener("change",()=>{cenVis();if($("fMacro").value===PJ)pJogo(!editId)});$("fAtl").addEventListener("change",()=>{const o=$("fAtl").value==="__outra",f=$("fSub");f.value=o?"":$("fAtl").value;f.hidden=!o;f.required=o;if($("fMacro").value===COM&&!o&&!$("fDet").value.trim()){const u=items.filter(i=>i.macro===COM&&i.detalhe&&normN(i.subitem)===normN(f.value)).pop();if(u){$("fDet").value=u.detalhe;agVis(true)}}if(o)f.focus()});$("fAg").addEventListener("change",()=>{const o=$("fAg").value==="__outra",f=$("fDet");f.value=o?"":$("fAg").value;f.hidden=!o;if(o)f.focus()});$("fFed").addEventListener("change",()=>{$("fDet").value=$("fFed").value});
+const pKey=()=>$("pRod").value?($("pTur").value==="Returno"?100:0)+Number($("pRod").value):0;
+function pInfoH(){const k=pKey(),l=k?localDe(k):"";$("pInfo").textContent=!k?"Escolha a rodada para lançar o custo em um jogo.":l?`Este jogo está marcado: ${l}. Para mudar o local, use o campo no topo da rodada, na lista.`:"Escolha acima o local do jogo: ele vale para todos os custos desta rodada."}
+function pJogo(novo){const k=pKey();$("pTur").disabled=!k;$("pAdvL").hidden=!k;selAdv("pAdv",k?advDe(k):"");if(novo&&k)$("fCen").value=localDe(k);pInfoH()}
+["pRod","pTur"].forEach(x=>$(x).addEventListener("change",()=>pJogo(true)));
+$("lista").addEventListener("change",async e=>{const k=e.target.dataset.loc;if(!k||!e.target.value)return;const l=e.target.value;if(!canW){toast("Seu acesso é só de leitura");render();return}if(await salvaJogo(Number(k),{local:l}))toast("Local do jogo: "+l)});
 function waForm(){const v={};VTXT.forEach(([id,k])=>v[k]=$(id).value.trim());const l=waLink(v.trTel,waMsgTr(v));$("vTrW").hidden=!l;if(l)$("vTrW").href=l}
 ["vTrT","vTrR","vCid","vRod","vTur","vIda","vIdaH","vVol","vVolH","vPess"].forEach(id=>{$(id).addEventListener("input",waForm);$(id).addEventListener("change",waForm)});
 $("vTrC").addEventListener("input",()=>{$("vTrC").value=fmtCnpj($("vTrC").value)});
@@ -752,7 +768,7 @@ function compH(){
       ["Passagens aéreas",`Passagens CBV ${brl(vs("pCbv"))} + extras ${brl(vs("pExtra"))}, de cada viagem`,vs("pCbv","pExtra"),VIA],
       ["Alimentação","Refeições nos hotéis e em viagem, nas rodadas fora de casa",vs("alimentacao"),VIA],
       ["Transfer","Traslados pagos nas viagens",vs("traslado"),VIA],
-      ["Produção de jogos","Jogos em casa · cenário "+ativo,de(PJ),PJ],
+      ["Produção de jogos","Jogos em casa · cada jogo só no ginásio em que foi realizado",de(PJ),PJ],
       ["Transferências internacionais","FIVB e federações nacionais",de("Transferências internacionais"),"Transferências internacionais"],
       ["Comissionamento de agentes","Comissões pagas a agentes",de("Comissionamento de agentes"),"Comissionamento de agentes"]];
     const soma=G.reduce((a,g)=>a+g[2],0),out=tot-soma,om=[...new Set(c.filter(i=>!["Salários elenco","Salários CT",VIA,PJ,"Transferências internacionais","Comissionamento de agentes"].includes(i.macro)&&totOf(i)).map(i=>i.macro))];
@@ -763,7 +779,7 @@ function compH(){
   const R={},r=k=>R[k]||(R[k]={k,h:0,p:0,a:0,t:0,pr:0,fora:false,casa:false,info:""});
   vi.forEach(i=>{const v=i.via,k=v.rodada?(v.turno==="Returno"?100:0)+Number(v.rodada):-1,x=r(k);x.fora=true;x.h+=Number(v.hospedagem)||0;x.p+=(Number(v.pCbv)||0)+(Number(v.pExtra)||0);x.a+=Number(v.alimentacao)||0;x.t+=Number(v.traslado)||0;
     x.info=x.info||[v.adversario?"x "+v.adversario:"",v.cidade,v.jogoData?dBR(v.jogoData):""].filter(Boolean).join(" · ")});
-  c.filter(i=>i.macro===PJ).forEach(i=>{const k=i.rodada?rodKey(i):-2,x=r(k);x.casa=true;x.pr+=totOf(i)});
+  c.filter(i=>i.macro===PJ).forEach(i=>{const k=i.rodada?rodKey(i):-2,x=r(k);x.casa=true;x.pr+=totOf(i);if(k>0)x.info=x.info||[advDe(k)?"x "+advDe(k):"",localDe(k)].filter(Boolean).join(" · ")});
   const tl=x=>x.h+x.p+x.a+x.t+x.pr;
   const lin=x=>{const lab=x.k===-1?"Viagens sem rodada":x.k===-2?"Produção · custos gerais sem rodada":`Rodada ${x.k%100}`;
     const det=[x.h?"Hospedagem "+brl(x.h):"",x.p?"Passagens "+brl(x.p):"",x.a?"Alimentação "+brl(x.a):"",x.t?"Transfer "+brl(x.t):"",x.pr?"Produção "+brl(x.pr):""].filter(Boolean).join(" · ");
@@ -772,7 +788,7 @@ function compH(){
   let h=["Turno","Returno"].map((t,n)=>{const l=all.filter(x=>x.k>0&&(x.k>=100)===!!n).sort((a,b)=>a.k-b.k);return l.length?`<div class="trt">${t}<span class="num">${brl(l.reduce((a,x)=>a+tl(x),0))}</span></div>`+l.map(lin).join(""):""}).join("");
   const sr=all.filter(x=>x.k<0);if(sr.length)h+=`<div class="trt">Sem rodada<span class="num">${brl(sr.reduce((a,x)=>a+tl(x),0))}</span></div>`+sr.map(lin).join("");
   const rt=all.reduce((a,x)=>a+tl(x),0);
-  $("tCorpo").innerHTML=(h||`<div class="empty">Nenhuma viagem ou produção de jogo lançada por rodada ainda.</div>`)+`<div class="trt" style="border-top:1px solid var(--line);padding-top:10px">Total das rodadas<span class="num">${brl(rt)}</span></div><p class="ajuda">Viagens (hospedagem, passagens, alimentação e transfer) e produção dos jogos em casa, no cenário ${esc(ativo)}. Salários, transferências, agentes e os demais custos são da temporada e não entram por rodada: somam ${brl(tot-rt)}.</p>`}
+  $("tCorpo").innerHTML=(h||`<div class="empty">Nenhuma viagem ou produção de jogo lançada por rodada ainda.</div>`)+`<div class="trt" style="border-top:1px solid var(--line);padding-top:10px">Total das rodadas<span class="num">${brl(rt)}</span></div><p class="ajuda">Viagens (hospedagem, passagens, alimentação e transfer) e produção dos jogos em casa, cada um só no ginásio em que foi realizado. Salários, transferências, agentes e os demais custos são da temporada e não entram por rodada: somam ${brl(tot-rt)}.</p>`}
 $("bTot").onclick=()=>{tAba="g";compH();$("ovT").classList.add("show")};
 $("tFechar").onclick=()=>$("ovT").classList.remove("show");
 $("ovT").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t){tAba=t.dataset.tab;compH();return}
@@ -792,8 +808,13 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();
   if(d.macro==="Transferências internacionais"){d.moeda=$("fMoe").value;d.valorOriginal=parse($("fOri").value)||0;if(d.valorOriginal&&!d.moeda){toast("Escolha a moeda do valor original");$("fMoe").focus();return}}
   if(!canW){toast("Seu acesso é só de leitura");return}
   if(!d.subitem)return;
+  let jogoNovo=null;if(d.macro===PJ&&d.rodada){const k=rodKey(d),l=localDe(k);
+    if(!l&&!d.cenario){toast("Escolha o local do jogo: Hebraica ou Tijuca");$("fCen").focus();return}
+    if(l&&d.cenario&&d.cenario!==l){toast(`Este jogo está marcado: ${l}. Mude o local no topo da rodada.`);$("fCen").focus();return}
+    const m={};if(jogosCfg[k]?.local!==(l||d.cenario))m.local=l||d.cenario;if($("pAdv").value&&$("pAdv").value!==advDe(k))m.adversario=$("pAdv").value;if(Object.keys(m).length)jogoNovo=[k,m]}
   if(anxEnv){toast("Aguarde o envio dos anexos terminar");$("ov").classList.add("show");return}d.anexos={nf:anxAtual.nf,comp:anxAtual.comp};
   const old=editId&&items.find(i=>i.id===editId);d.ordem=old?.ordem??Date.now();d.autor=old?.autor||me||null;if(old&&me&&old.autor!==me)d.editadoPor=me;
+  if(jogoNovo&&!await salvaJogo(...jogoNovo))return;
   $("ov").classList.remove("show");
   if(local||!col){const id=editId||("l"+Date.now());items=items.filter(i=>i.id!==id).concat([{...d,id}]);render();toast("Salvo neste aparelho (sem sincronizar)");return}
   try{editId?await col.doc(editId).set(d):await col.add(d);toast("Subitem salvo")}catch(err){toast(err.code==="invalid_argument"?"Você não tem permissão para editar":"Não foi possível salvar. Tente de novo.")}
@@ -806,16 +827,16 @@ function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{c
 $("exp").onclick=async()=>{
   const dl=await claude.use("downloads");if(!dl){toast("Exportação indisponível nesta visualização");return}
   try{await loadXLSX()}catch{toast("Não consegui carregar o gerador de Excel");return}
-  const s=items.filter(i=>sel.has(i.id)).sort((a,b)=>MACROS.findIndex(m=>m[0]===a.macro)-MACROS.findIndex(m=>m[0]===b.macro)||(a.ordem??0)-(b.ordem??0));
+  const s=selConta().sort((a,b)=>MACROS.findIndex(m=>m[0]===a.macro)-MACROS.findIndex(m=>m[0]===b.macro)||(a.ordem??0)-(b.ordem??0));
   const cur='"R$" #,##0.00';
-  const aoa=[["Macro","Cenário","Subitem / nome","Detalhe / função","Qtd / meses","Valor unitário / mensal","Adicional (luvas/bônus)","Custo","Observações","Moeda original","Valor original"]];
+  const aoa=[["Macro","Local do jogo","Subitem / nome","Detalhe / função","Qtd / meses","Valor unitário / mensal","Adicional (luvas/bônus)","Custo","Observações","Moeda original","Valor original"]];
   s.forEach(i=>aoa.push([i.macro,i.cenario||"",i.subitem,i.sal?[i.funcao,i.tipo].filter(Boolean).join(" · "):(i.detalhe||""),i.qtd==null?1:Number(i.qtd),Number(i.valor)||0,Number(i.extra)||0,null,i.obs||"",i.moeda||"",i.valorOriginal?Number(i.valorOriginal):""]));
   const n=aoa.length;aoa.push(["TOTAL","","","","","","",null,""]);
   const ws=XLSX.utils.aoa_to_sheet(aoa);
   for(let r=2;r<=n;r++){ws["H"+r]={t:"n",f:`E${r}*F${r}+G${r}`,v:aoa[r-1][4]*aoa[r-1][5]+aoa[r-1][6],z:cur};if(ws["F"+r])ws["F"+r].z=cur;if(ws["G"+r])ws["G"+r].z=cur}
   ws["H"+(n+1)]={t:"n",f:`SUM(H2:H${n})`,v:s.reduce((a,i)=>a+totOf(i),0),z:cur};
   ws["!cols"]=[{wch:30},{wch:12},{wch:38},{wch:28},{wch:9},{wch:18},{wch:16},{wch:15},{wch:30},{wch:15},{wch:15}];
-  if(s.some(i=>i.cenario))ws["A"+(n+3)]={t:"s",v:"Atenção: a seleção inclui subitens dos dois cenários (Hebraica e Tijuca); o total soma os dois."};ws["!ref"]=`A1:K${n+3}`;
+  if(s.some(i=>!conta(i)))ws["A"+(n+3)]={t:"s",v:"Atenção: a seleção só tem custos de um ginásio que está fora do total da temporada."};ws["!ref"]=`A1:K${n+3}`;
   const macros=[...new Set(s.map(i=>i.macro))];
   const r2=[["Macro","Custo","% do total","Nº de subitens"]];
   macros.forEach(m=>{const its=s.filter(i=>i.macro===m);r2.push([m,its.reduce((a,i)=>a+totOf(i),0),null,its.length])});
@@ -935,6 +956,7 @@ render();
   $("bImp").hidden=!canW;
   if(!db){local=true;$("status").textContent="Modo local: os dados não ficam salvos nesta visualização.";return}
   col=db.collection("itens");cfg=db.doc("config/geral");
+  jogosDoc=db.doc("config/jogos");jogosDoc.onSnapshot(sn=>{jogosCfg=(sn.exists&&sn.data().jogos)||{};render()},()=>{});
   linkDoc=db.doc("config/convite_link");linkDoc.onSnapshot(sn=>{linkCfg=sn.exists?{aberto:!!sn.data().aberto,jogos:sn.data().jogos||[]}:{aberto:false,jogos:[]};if(filtro===CONV)render()},()=>{});
   convCol=db.collection("convites");convCol.onSnapshot(sn=>{convites=sn.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
   cfg.onSnapshot(sn=>{const c=sn.exists&&sn.data().cenario;if(c&&CEN.includes(c)&&c!==ativo){ativo=c;render()}},()=>{});
