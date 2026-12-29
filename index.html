@@ -249,6 +249,8 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vd);
 .pjtt{margin-left:auto;display:flex;gap:22px;text-align:right}.pjtt b{font-size:16px}.pjtt div:first-child b{color:var(--gr)}.pjf{background:var(--grs);padding:14px 16px;border-top:1px solid var(--line)}.pjf>b{display:block;margin-bottom:8px}.pjf .salres{margin:0}.salres .dest{border-color:var(--gr)}
 @media(min-width:861px){.pjg .salres,.pjall{grid-template-columns:repeat(6,minmax(0,1fr))}.pjg .salres b,.pjall b{font-size:15px}}
 @media(max-width:860px){.pjg1{grid-template-columns:repeat(4,minmax(0,1fr))}.pjg1 .pjn{grid-column:1/4}.pjg1 label:nth-child(n+3){grid-column:span 2}.pjg2{display:grid;gap:6px}.pjo{display:grid;gap:4px}.pjx,.pjx.um{grid-template-columns:repeat(2,minmax(0,1fr))}.pjtt{margin:6px 0 0;padding-top:10px;border-top:1px dashed var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}.pjr{padding:14px 12px}.pjf{padding:14px 12px}}
+.plabas{margin:0 0 16px}.plr{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr) 40px;gap:8px;align-items:end}.plr select{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink)}.plr select:focus{outline:2px solid var(--gr);outline-offset:-1px}.plr .plx{grid-column:7;grid-row:1;height:42px}.plr .plb input{border-color:var(--vd)!important;font-weight:600}
+@media(max-width:860px){.plr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.plr label{grid-column:span 1}.plr .pln{grid-column:1/3;grid-row:1}.plr .plx{grid-column:3}.plr .plp{grid-column:1/4}.plr .plm,.plr .plc{grid-column:1}.plr .plv,.plr .plb{grid-column:2/4}}
 .vtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0 4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.vtabs button{border:0;background:none;border-radius:12px;padding:10px 14px;min-height:56px;cursor:pointer;display:grid;gap:1px;text-align:center;color:var(--mute)}.vtabs b{font:500 18px/1.2 Jost,sans-serif}.vtabs span{font-size:12.5px}.vtabs .on{background:var(--gr);color:light-dark(#fff,#1c181a)}
 .jform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end}.jform label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.cen select{border:1px solid var(--line);border-radius:12px;min-height:44px;padding:9px 12px;background:var(--card);color:var(--ink);width:100%}
 .rodsub span:first-child{flex-wrap:wrap;gap:0 8px}.rodsub>.num{flex:none}
@@ -709,15 +711,47 @@ function projLinha(x,quem){const d=projD[x.id]||{},ro=canW?"":"readonly",nm=x.ro
 const pjTots=c=>PTOT.map(([k,t])=>`<div class="${k==="proj"?"dest":""}"><b class="num" data-pjs="${c}:${k}"></b><span>${t}</span></div>`).join("");
 function projTab(tit,l,quem,cl){return `<section class="grp pjg"><h2><span>${tit}</span></h2><div class="pjt">${l.map(x=>projLinha(x,quem)).join("")}<div class="pjf"><b>Soma · ${tit}</b><div class="salres">${pjTots(cl)}</div></div></div></section>`}
 function projTotais(){const g={atl:projAt(),ct:projCt()};g.all=[...g.atl,...g.ct];document.querySelectorAll("[data-pjs]").forEach(e=>{const[c,k]=e.dataset.pjs.split(":"),v=(g[c]||[{id:c}]).reduce((a,x)=>a+pjCalc(x.id)[k],0);e.textContent=k==="real"&&!v?"—":brl(v)})}
+// Lista com moedas: cadastro simples (nome, posição, valor e moeda). Fica em separado e não soma nos totais do orçamento.
+let pjAba="orc";
+const PMOE=[["BRL","Real (R$)","R$"],["USD","Dólar (US$)","US$"],["EUR","Euro (€)","€"],["GBP","Libra esterlina (£)","£"],["CHF","Franco suíço (CHF)","CHF"],["JPY","Iene (¥)","¥"],["TRY","Lira turca (₺)","₺"],["PLN","Zloty polonês (zł)","zł"],["ARS","Peso argentino (AR$)","AR$"]];
+const PLPOS=[["Atletas",["Levantadora","Central","Ponteira","Oposta","Líbero"]],["Comissão técnica",PCT.map(x=>x.rot)]];
+const plIds=()=>projEx("ls-").map(x=>x.id),plMoe=d=>PMOE.some(m=>m[0]===d.moeda)?d.moeda:"BRL",plReal=d=>plMoe(d)==="BRL"?pjN(d.valor):pjN(d.real);
+const plCot=s=>{const n=Number(String(s).trim().replace(",","."));return isFinite(n)?n:null},r2=n=>Math.round(n*100)/100;
+const plVal=(id,k)=>{const d=projD[id]||{};return k==="nome"||k==="pos"?d[k]||"":k==="moeda"?plMoe(d):k==="cot"?(d.cot?Number(d.cot).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:4}):""):projNum(d[k])};
+// Cotação e valor em real se completam: preencher um calcula o outro.
+function plMuda(d,k,v){const n={...d,[k]:v},val=pjN(n.valor);
+  if(k==="moeda"&&v!==plMoe(d)){n.cot=null;n.real=null}
+  else if(k==="real")n.cot=val&&v?v/val:null;
+  else if(k==="cot"||k==="valor"){if(pjN(n.cot))n.real=val?r2(val*n.cot):null;else if(k==="valor"&&val&&pjN(n.real))n.cot=n.real/val}
+  return n}
+function plLinha(id,i){const d=projD[id]||{},ro=canW?"":"readonly",ds=canW?"":"disabled",ex=plMoe(d)!=="BRL",sg=PMOE.find(m=>m[0]===plMoe(d))[2],q=d.nome||"linha "+(i+1);
+  const inp=(k,t,c,o="",ph="0,00")=>`<label class="${c}"><span>${t}</span><input data-pl="${esc(id)}:${k}" ${k==="nome"?'list="pjAt" autocomplete="off"':'class="num" inputmode="decimal"'} aria-label="${t} · ${esc(q)}" placeholder="${ph}" value="${esc(plVal(id,k))}" ${o} ${ro}></label>`;
+  const pos=d.pos||"",tem=PLPOS.some(g=>g[1].includes(pos));
+  return `<div class="pjr plr${ex?" ex":""}">${inp("nome","Nome","pln","","Nome")}
+    <label class="plp"><span>Posição</span><select data-pl="${esc(id)}:pos" aria-label="Posição · ${esc(q)}" ${ds}><option value="">Escolher</option>${pos&&!tem?`<option selected>${esc(pos)}</option>`:""}${PLPOS.map(([g,l])=>`<optgroup label="${g}">${l.map(p=>`<option${p===pos?" selected":""}>${p}</option>`).join("")}</optgroup>`).join("")}</select></label>
+    <label class="plm"><span>Moeda</span><select data-pl="${esc(id)}:moeda" aria-label="Moeda · ${esc(q)}" ${ds}>${PMOE.map(([c,t])=>`<option value="${c}"${c===plMoe(d)?" selected":""}>${t}</option>`).join("")}</select></label>
+    ${inp("valor","Valor em "+sg,"plv")}${ex?inp("cot","Cotação em R$","plc")+inp("real","Valor em real (R$)","plb"):""}
+    ${canW?`<button type="button" class="ic plx" data-pjx="${esc(id)}" aria-label="Remover ${esc(q)}">✕</button>`:""}</div>`}
+function plTotais(){const ids=plIds(),t=$("plTot");if(!t)return;const falta=ids.filter(id=>{const d=projD[id];return plMoe(d)!=="BRL"&&pjN(d.valor)&&!pjN(d.real)}).length;
+  const por=PMOE.map(([c,,sg])=>[c,sg,ids.reduce((a,id)=>a+(plMoe(projD[id])===c?pjN(projD[id].valor):0),0)]).filter(x=>x[2]);
+  t.innerHTML=`<div class="dest"><b class="num">${brl(ids.reduce((a,id)=>a+plReal(projD[id]),0))}</b><span>Total em real</span></div>${por.map(([c,sg,v])=>`<div><b class="num">${sg} ${projNum(v)}</b><span>${c==="BRL"?"valores já em real":"valores em "+c}</span></div>`).join("")}`;
+  $("plFalta").textContent=falta?`${falta} valor${falta===1?"":"es"} em moeda estrangeira sem cotação: ainda fora do total em real.`:"";$("plFalta").hidden=!falta}
+const pjAbas=()=>`<div class="vtabs plabas" role="tablist" aria-label="Projeção">${[["orc","Orçamento","por posição e função"],["lista","Lista com moedas","nome, posição e valor"]].map(([k,t,s])=>`<button type="button" role="tab" aria-selected="${pjAba===k}" class="${pjAba===k?"on":""}" data-pab="${k}"><b>${t}</b><span>${s}</span></button>`).join("")}</div>`;
+function plR(){const ids=plIds(),est="ls"+ids.map(id=>id+plMoe(projD[id])).join()+canW;
+  if(projEst===est&&$("plTot")){$("lista").querySelectorAll("[data-pl]").forEach(e=>{if(e===document.activeElement)return;const[id,k]=e.dataset.pl.split(":");e.value=plVal(id,k)});plTotais();return}
+  projEst=est;const nomes=[...new Set(items.filter(i=>ehSal(i.macro)).map(i=>i.subitem))].sort((a,b)=>a.localeCompare(b,"pt-BR")).map(n=>`<option value="${esc(n)}">`).join("");
+  $("lista").innerHTML=`<div class="pjtop"><h2>Projeção temporada 27/28</h2><p>Lista à parte: não soma no orçamento da projeção nem no custo da temporada 26/27.</p></div>${pjAbas()}
+    <div class="salres" id="plTot"></div><p class="ajuda" id="plFalta" role="status" hidden></p>
+    ${ids.length?`<div class="pjt">${ids.map(plLinha).join("")}</div>`:`<div class="empty">Nenhum nome na lista ainda.</div>`}${canW?`<button type="button" class="btn pjmais" data-mais="ls-">+ Adicionar nome</button>`:""}<datalist id="pjAt">${nomes}</datalist>`;plTotais()}
 let projEst="";
-function projR(){const est=[...projAt(),...projCt()].map(x=>x.id).join()+canW;
+function projR(){if(pjAba==="lista")return plR();const est=[...projAt(),...projCt()].map(x=>x.id).join()+canW;
   // já aberta: atualiza só os valores, sem tirar o cursor de quem está digitando
   if(projEst===est&&$("lista").querySelector("[data-pj]")){$("lista").querySelectorAll("[data-pj]").forEach(e=>{if(e===document.activeElement)return;const[id,k]=e.dataset.pj.split(":");e.value=pjVal(id,k)});
     $("lista").querySelectorAll("[data-pjc]").forEach(e=>{const[id,k]=e.dataset.pjc.split(":"),on=!!projD[id]?.[k];e.checked=on;$("lista").querySelector(`[data-pjo="${id}:${k}"]`).hidden=!on});projTotais();return}
   projEst=est;const nomes=m=>[...new Set(items.filter(i=>i.macro===m).map(i=>i.subitem))].sort((a,b)=>a.localeCompare(b,"pt-BR")).map(n=>`<option value="${esc(n)}">`).join("");
   const emp=[...new Set(items.filter(i=>i.macro===COM&&(i.detalhe||"").trim()).map(i=>i.detalhe.trim()))].sort((a,b)=>a.localeCompare(b,"pt-BR")).map(n=>`<option value="${esc(n)}">`).join("");
   const mais=(p,t)=>canW?`<button type="button" class="btn pjmais" data-mais="${p}">+ Adicionar ${t}</button>`:"";
-  $("lista").innerHTML=`<div class="pjtop"><h2>Projeção temporada 27/28</h2><p>Planejamento à parte: nada daqui entra no custo da temporada 26/27. Total de cada um = salários mensais × meses + comissão + luva.</p></div>
+  $("lista").innerHTML=`<div class="pjtop"><h2>Projeção temporada 27/28</h2><p>Planejamento à parte: nada daqui entra no custo da temporada 26/27. Total de cada um = salários mensais × meses + comissão + luva.</p></div>${pjAbas()}
     <div class="salres pjall">${pjTots("all")}</div>
     ${projTab("Atletas",projAt(),"pjAt","atl")}${mais("atx-","posição")}${projTab("Comissão técnica",projCt(),"pjCt","ct")}${mais("ctx-","função")}
     <datalist id="pjAt">${nomes("Salários elenco")}</datalist><datalist id="pjCt">${nomes("Salários CT")}</datalist><datalist id="pjEmp">${emp}</datalist>`;projTotais()}
@@ -800,11 +834,16 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest(".ni");if(!b)retu
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filtro=filtro===b.dataset.m?null:b.dataset.m;render()});
 $("q").addEventListener("input",render);
 $("lista").addEventListener("change",e=>{if(!canW)return;const ck=e.target.dataset.pjc;if(ck){const[id,k]=ck.split(":"),on=e.target.checked;projSalva(id,{...projD[id],[k]:on});if(on)$("lista").querySelector(`[data-pjo="${id}:${k}"] input`)?.focus();return}
+  const pl=e.target.dataset.pl;if(pl){const[id,k]=pl.split(":"),d=projD[id]||{},t=e.target.value.trim(),tx=["nome","pos","moeda"].includes(k),v=tx?t:k==="cot"?(t?plCot(t):null):parse(t);
+    if(!tx&&t&&(v==null||v<0)){toast("Valor inválido");e.target.value=plVal(id,k);return}
+    if(k==="real"&&v&&!pjN(d.valor)){toast("Preencha antes o valor na moeda");e.target.value=plVal(id,k);return}
+    projSalva(id,plMuda(d,k,v));if(k==="moeda"&&v!=="BRL")$("lista").querySelector(`[data-pl="${id}:${pjN(d.valor)?"cot":"valor"}"]`)?.focus();else e.target.value=plVal(id,k);return}
   const c=e.target.dataset.pj;if(!c)return;const[id,k]=c.split(":"),tx=PTXT.includes(k),v=tx?e.target.value.trim():parse(e.target.value);
   if(!tx&&e.target.value.trim()&&(v==null||v<0||(k==="meses"&&v>12))){toast(k==="meses"?"Os meses vão de 0 a 12":"Valor inválido");e.target.value=pjVal(id,k);return}
   projSalva(id,{...projD[id],[k]:v});e.target.value=pjVal(id,k)});
-$("lista").addEventListener("click",e=>{if(!canW)return;const mais=e.target.closest("[data-mais]");if(mais){const id=mais.dataset.mais+Date.now();projSalva(id,{funcao:"",nome:""});$("lista").querySelector(`[data-pj="${id}:funcao"]`)?.focus();return}
-  const x=e.target.closest("[data-pjx]");if(x){const d=projD[x.dataset.pjx]||{};if(Object.values(d).some(Boolean)&&!confirm("Remover esta linha da projeção?"))return;projSalva(x.dataset.pjx,null)}});
+$("lista").addEventListener("click",e=>{const ab=e.target.closest("[data-pab]");if(ab){pjAba=ab.dataset.pab;projEst="";projR();return}
+  if(!canW)return;const mais=e.target.closest("[data-mais]");if(mais){const id=mais.dataset.mais+Date.now();if(mais.dataset.mais==="ls-"){projSalva(id,{nome:"",pos:"",moeda:"BRL",valor:null});$("lista").querySelector(`[data-pl="${id}:nome"]`)?.focus();return}projSalva(id,{funcao:"",nome:""});$("lista").querySelector(`[data-pj="${id}:funcao"]`)?.focus();return}
+  const x=e.target.closest("[data-pjx]");if(x){const d=projD[x.dataset.pjx]||{};if(Object.entries(d).some(([k,v])=>v&&!(k==="moeda"&&v==="BRL"))&&!confirm("Remover esta linha da projeção?"))return;projSalva(x.dataset.pjx,null)}});
 $("cen").addEventListener("click",e=>{const b=e.target.closest("[data-ab]");if(b){elAba=b.dataset.ab;if($("q").value.trim())$("q").value="";render()}});
 $("cen").addEventListener("change",async e=>{const f=e.target.dataset.jf;if(f){jf[f]=e.target.value;return}
   const k=e.target.dataset.loc,l=e.target.value;if(!k||!l)return;if(!canW){toast("Seu acesso é só de leitura");render();return}if(await salvaJogo(Number(k),{local:l}))toast("Local do jogo: "+l)});
